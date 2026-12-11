@@ -1,93 +1,211 @@
-# gen_model
+# gen_model：SiT / SiT+REPA 在 Food-101 潜空间上的类条件生成
 
+自学路线 §3.1“生成模型”一行的练习代码，目标机器是 8×L20（每卡 46068 MiB，PCIe，无 NVLink）。
 
+| 实验 | 模型 | GPU | 步数 | 看什么 |
+|---|---|---|---|---|
+| Run 1 | SiT-B/2 + REPA vs SiT-B/2 | 0-3 / 4-7，同时跑 | 各 200k，全局 batch 256 | 测试集 FID 曲线、达到同一 FID 所需步数 |
+| Run 2 | SiT-L/2 + REPA | 0-7 | 最多 200k，全局 batch 256 | 测试集 FID 开始变差就停（连续 3 次评测没刷新最好成绩） |
 
-## Getting started
+- 数据：Food-101，101 类，训练 75,750 张、测试 25,250 张。ADM 中心裁剪到 256×256，再用 SD-VAE（`stabilityai/sd-vae-ft-ema`）编码成 32×32×4 潜变量。
+- REPA：SiT 第 `encoder_depth` 层（B/2 第 4 层，L/2 第 8 层）的 token 经 3 层 MLP 投影后，与 DINOv2-B/14 的 patch 特征逐 token 做余弦对齐，λ=0.5。
+- FID 的参考统计量来自**测试集**，不是训练集，避免把“背下训练图”算成好分数。最终评测同时报告对训练集的 FID，两者差距可以看出记忆程度。
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 目录
 
 ```
-cd existing_repo
-git remote add origin https://git.n.xiaomi.com/llm_haoshuang/gen_model.git
-git branch -M main
-git push -uf origin main
+gen_model/            Python 包
+  models/sit.py       SiT（adaLN-Zero）+ REPA 投影头，S/B/L/XL 四种尺寸
+  transport.py        线性插值 flow matching（v 预测）、REPA 损失、euler / heun / sde 采样器、CFG
+  encoders.py         SD-VAE 编解码、DINOv2 特征（与 REPA 的 torch.hub 版逐位一致）
+  fid.py              pytorch-fid 的 InceptionV3、Fréchet 距离
+  evaluation.py       多卡生成样本 + 算 FID（训练中评测和最终评测共用）
+  data.py             ADM 裁剪、memmap 数据集、可精确续训的分布式采样器
+  dist_utils.py       torchrun / 单进程两用的分布式工具
+scripts/              各步骤的 Python 入口（参数全部走命令行）
+run/                  各步骤的 shell 包装，路径统一从 run/env.sh 读取
+  env.sh              路径接口
+  00_download_weights.sh … 07_plot.sh
+  smoke_test.sh       5 类 × 40 张的全流程冒烟测试（单卡几分钟）
 ```
 
-## Integrate with your tools
+## 环境
 
-* [Set up project integrations](https://git.n.xiaomi.com/llm_haoshuang/gen_model/-/settings/integrations)
+```bash
+# torch / torchvision 按服务器 CUDA 版本自行安装（需要 torch>=2.1；测试过 torch 2.5.0+cu124、Python 3.11）
+pip install -r requirements.txt
+```
 
-## Collaborate with your team
+`diffusers` 限制在 `<0.36`：更新的版本要求 torch>=2.6，还会把 `huggingface_hub` 升到 1.x，和 transformers 4.x 冲突。
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## 把代码、数据、权重放到服务器上
 
-## Test and Deploy
+- 代码：服务器能访问 `git.n.xiaomi.com` 就直接 `git clone`；不能的话在本机 `git archive --format=tar.gz -o gen_model.tar.gz HEAD`，上传后解压。
+- 数据：放到 `FOOD101_ROOT`（默认 `/data/datasets/food-101`），三种布局都行（见下一节）。本机的
+  `/data/datasets/food-101/food-101.zip` 解压后就是 `train/`、`test/` 两个目录，即 imagefolder 布局。
+- 权重：服务器能访问 Hugging Face 和 GitHub 就跑 `bash run/00_download_weights.sh`；不能的话把本机 `/data/weights`
+  整个上传到服务器同一路径（约 0.8 GB，三份权重本机已下载并加载验证过），再 `export HF_HUB_OFFLINE=1`。
 
-Use the built-in continuous integration in GitLab.
+## 路径接口
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+所有 `run/*.sh` 只从 `run/env.sh` 取路径。修改方式（优先级从高到低）：
 
-***
+1. 命令前临时指定：`FOOD101_ROOT=/mnt/food-101 bash run/01_prepare_data.sh`
+2. `cp run/env.local.sh.example run/env.local.sh` 后按机器修改（不入 git）
+3. `run/env.sh` 里的默认值
 
-# Editing this README
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `FOOD101_ROOT` | `/data/datasets/food-101` | 数据集目录 |
+| `FOOD101_LAYOUT` | `auto` | `imagefolder` / `eth` / `parquet`，auto 自动识别 |
+| `WORK_DIR` | `/data/gen_model` | 下面两个目录的父目录 |
+| `DATA_DIR` | `$WORK_DIR/data` | 预处理产物，全量约 25 GB |
+| `RUNS_DIR` | `$WORK_DIR/runs` | checkpoint、日志、曲线 |
+| `WEIGHTS_DIR` | `/data/weights` | 预训练权重 |
+| `VAE_PATH` / `DINO_PATH` | `$WEIGHTS_DIR/sd-vae-ft-ema`、`$WEIGHTS_DIR/dinov2-base` | 也可以填 HF repo id |
+| `TORCH_HOME` / `INCEPTION_WEIGHTS` | `$WEIGHTS_DIR/torch`、其下 `hub/checkpoints/pt_inception-2015-12-05-6726825d.pth` | FID 用的 Inception |
+| `PYTHON` | `python3` | 指定解释器 |
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+三种数据布局：
 
-## Suggestions for a good README
+- `imagefolder`：`ROOT/train/<类别>/*.jpg` + `ROOT/test/<类别>/*.jpg`（本机 `/data/datasets/food-101` 就是这种，`classes.txt` 可有可无）
+- `eth`：ETH 官方 tar 包解压后的 `ROOT/images/` + `ROOT/meta/{classes,train,test}.txt`（ROOT 也可以是上一级目录）
+- `parquet`：HF `ethz/food101` 的 parquet 文件，ROOT 下递归查找。在服务器上直接下载：
+  `huggingface-cli download ethz/food101 --repo-type dataset --local-dir /data/datasets/food-101`（慢就加 `HF_ENDPOINT=https://hf-mirror.com`）
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+类别编号统一用 Food-101 官方顺序（`classes.txt` 的行号），它不是严格字典序：`cheesecake` 是 16、`cheese_plate` 是 17。
 
-## Name
-Choose a self-explaining name for your project.
+## 在 8×L20 上运行
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+建议每一步都放在 tmux 里跑。
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+cd gen_model
+bash run/00_download_weights.sh        # 约 0.8 GB；服务器不能联网就在别处跑完，把 WEIGHTS_DIR 整个拷过去
+bash run/01_prepare_data.sh            # 解码 + 裁剪，写 DATA_DIR/*_images.npy（约 20 GB）
+bash run/02_encode_latents.sh          # 8 卡 SD-VAE 编码原图和翻转图，写 train_latents.npy（约 5 GB）
+bash run/03_ref_stats.sh               # 测试集 / 训练集 Inception 统计量，以及真实数据 FID 下限
+NPROC=8 bash run/smoke_test.sh         # 建议：5 类小子集用 8 卡走一遍全流程（几分钟），确认 NCCL、多卡评测、续训都正常
+                                       #       产物在 /tmp/gen_model_smoke，不影响 WORK_DIR
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+nohup bash run/04_train_b2_compare.sh > b2.nohup.log 2>&1 &   # Run 1
+bash run/07_plot.sh                    # 训练途中随时画曲线：RUNS_DIR/plots/b2_compare.{png,md}
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+nohup bash run/05_train_l2_repa.sh > l2.nohup.log 2>&1 &      # Run 2（等 Run 1 结束后再跑）
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+RUN=b2_repa bash run/06_eval.sh        # 最终评测：25,250 样本、SDE 250 步、不用 CFG
+RUN=b2_base bash run/06_eval.sh
+RUN=l2_repa bash run/06_eval.sh
+RUN=l2_repa bash run/06_eval.sh --cfg-scale 1.8 --guidance-high 0.7   # 加 CFG（REPA 论文的最佳设置）
+bash run/07_plot.sh
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+常用的覆盖方式：`STEPS=100000`、`REPA_GPUS=0,1 BASE_GPUS=2,3`、`GPUS=0,1,2,3`、`PATIENCE=5`；
+脚本末尾的额外参数原样传给 `scripts/train.py`，例如 `bash run/04_train_b2_compare.sh --eval-every 5000`。
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### 中断与续训
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+同名实验再次启动时自动从 `ckpt/` 里最新的 `step_*.pt` 续训（每 10k 步存一次，保留最近 3 个）。数据顺序由全局步数决定，
+和卡数无关，换卡数续训也能接上。决定模型结构的参数（模型、是否 REPA、encoder_depth 等）和 checkpoint 不一致时会直接报错。
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 输出
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+`RUNS_DIR/<实验名>/` 下：
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+| 文件 | 内容 |
+|---|---|
+| `log.txt` | 训练日志：损失、梯度范数、吞吐、显存、ETA、每次评测的 FID |
+| `metrics.jsonl` | 每 100 步一行训练指标；每次评测一行 `fid` |
+| `status.json` | `running` / `finished` / `early_stopped`，当前步数、最好 FID |
+| `ckpt/step_XXXXXXX.pt` | 完整 checkpoint（模型、EMA、优化器） |
+| `ckpt/best.pt` | 测试集 FID 最好时的 EMA 权重 |
+| `samples/step_XXXXXXX.png` | 每次评测时固定噪声、固定类别的 32 张样本 |
+| `eval/*.json`、`eval/*_grid.png` | `06_eval.sh` 的结果：对测试集和训练集的 FID、对应样本数的真实数据下限 |
 
-## License
-For open source projects, say how it is licensed.
+`RUNS_DIR/plots/*.md` 里有汇总表和收敛对比：取基线最好 FID 及其步数，找 REPA 第一次达到这个 FID 的步数，两者之比就是 REPA 论文里说的加速倍数。
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 显存与时间（估算，以服务器日志为准）
+
+| 实验 | 每卡 batch | 每卡显存峰值 | 预计吞吐 | 200k 步训练时间 |
+|---|---|---|---|---|
+| SiT-B/2 + REPA，GPU 0-3 | 64 | 约 12 GiB | 约 1000 img/s | 约 14.5 h |
+| SiT-B/2，GPU 4-7 | 64 | 约 11 GiB | 约 1400 img/s | 约 10 h |
+| SiT-L/2 + REPA，GPU 0-7 | 32 | 约 22 GiB | 约 700 img/s | 约 20 h |
+
+- 显存：参数、梯度、Adam 两个状态和 EMA 每个参数共 20 字节（L/2 约 9.3 GB），DDP 梯度桶再加 4 字节，再加激活。
+  激活按本机 SiT-S/2 的实测值（bf16，每个 token、每层、每个隐藏维度约 51–58 字节）按宽度外推；B/2 每卡 64 张和
+  L/2 每卡 32 张的“token 数 × 层数”相同（196,608）。评测时训练激活已释放，VAE 每批解码 32 张约 5.5 GiB，不会超过训练峰值。
+- 时间：每张图的训练计算量取前向的 3 倍（B/2 前向 46 GFLOPs，L/2 161 GFLOPs），REPA 另加一次 DINOv2-B 前向 46 GFLOPs；
+  按每卡 bf16 稠密峰值 120 TFLOPS（[L20 规格](https://flopper.io/gpu/nvidia-l20-48gb)）的 40% 计算。
+  每 10k 步一次评测，20 次另计约 1–2 h。
+- 实际值看 `log.txt`：每 100 步打印 `img/s`、`mem`（max_allocated）和只含训练的 ETA。
+- L/2 走 PCIe 时每步要 all-reduce 1.86 GB 的 fp32 梯度。img/s 明显低于上表时，先看 `nvidia-smi topo -m`，再试 `--grad-comm bf16`。
+
+## 读结果时要注意
+
+- **EMA 滞后**：EMA 衰减 0.9999（与 REPA 相同），第 10k 步时 EMA 权重里还有 37% 是初始化权重（0.9999^10000），20k 步时 14%，
+  所以 30k 步之前的 FID 主要反映 EMA 滞后，两组实验滞后程度相同，可以比较相对高低，但不要看绝对值。
+- **训练中的 FID 只看趋势**：默认 10k 样本、SDE 50 步，比最终评测（25,250 样本、SDE 250 步）偏高。FID 随样本数有偏，
+  不同样本数的 FID 不能比较；`fid_ref_test.json` 里记录了 10k 和 25,250 张真实训练图对测试集的 FID，作为同样本数下的下限。
+- **和论文数字不可比**：数据集不同；本工程用 pytorch-fid 的 Inception，REPA 论文用 ADM 的 TensorFlow 评测脚本。
+- **REPA 那一组每步更慢**：每步要多跑一次 DINOv2-B 前向。B/2 下这部分开销占比明显，同样 200k 步 REPA 组会晚结束，
+  比较时按步数对齐，不按墙钟时间对齐。
+
+## 与 REPA 官方实现的关系
+
+与 [REPA 官方代码](https://github.com/sihyun-yu/REPA) 一致的部分（已在本机数值对照，见下一节）：SiT 结构与初始化、线性插值 + v 预测损失、
+投影损失、t~U(0,1)、标签丢弃 0.1、AdamW（lr 1e-4、无 weight decay）、全局 batch 256、梯度裁剪 1.0、EMA 0.9999、
+DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采样器及带区间的 CFG。
+
+有意不同的部分：
+
+| 项 | 本工程 | REPA 官方 | 原因 |
+|---|---|---|---|
+| 水平翻转 | 默认开（`--no-hflip` 关闭） | 无 | Food-101 训练集只有 75k 张，200k 步约 680 个 epoch；翻转图单独编码，不是把潜变量直接翻转 |
+| 训练精度 | bf16 autocast | fp16 + loss scaling | Ada 支持 bf16，不需要 loss scaling |
+| DINOv2 前向精度 | fp16 autocast（`--dino-dtype`） | fp16 autocast | bf16 下少数 token 的对齐目标偏差很大，见下一节 |
+| DINOv2 来源 | HF `facebook/dinov2-base` | torch.hub `dinov2_vitb14` | 方便离线拷贝；加载时按 REPA 的方式重采样位置编码，输出与 torch.hub 版逐位一致 |
+| 训练中评测 | 每 10k 步算测试集 FID | 只存样本，训练后单独评测 | 练习要比较 FID 曲线 |
+
+## 已做的验证（本机 3090 / CPU，只做数值对照和小子集流程检查，没有做正式训练）
+
+与 REPA 官方代码逐项对照（fp32、关闭 TF32、随机权重）：
+
+| 项目 | 结果 |
+|---|---|
+| SiT S/B/L/XL 结构 | 参数量、state_dict 键完全一致（权重可互相加载）；速度输出与投影特征最大相对误差 ≤ 8e-7 |
+| 训练损失 | 去噪损失、投影损失与官方 `SILoss` 一致（相对误差 ≤ 1e-7） |
+| 采样器 | euler / heun / Euler–Maruyama，CFG 1.8–4、引导区间 [0,0.7] 和 [0.3,0.8]，注入同一组噪声后最大相对误差 ≤ 3e-7 |
+| DINOv2 目标 | 64 张真实图上与官方 torch.hub `dinov2_vitb14`（含位置编码重采样）fp32 输出逐位一致 |
+| FID | Fréchet 距离与 pytorch-fid 的实现一致（2048 维相对差 < 1e-7，快约 30 倍）；整条流程与 `python -m pytorch_fid` 读 PNG 的结果相对差 5.6e-4 |
+
+其他检查：
+
+- 采样器在高斯数据的解析速度场上，生成分布的均值和标准差与目标一致。
+- 分布式工具：gloo 1/2/3 进程下，不等长 all_gather、采样器分片、中途续训的数据顺序都与单进程一致。
+- 三种数据布局（imagefolder 全量、parquet、ETH）的预处理结果逐像素一致，类别编号符合官方顺序。
+- 冒烟测试（5 类 × 40 张）单进程和 2 进程全流程通过：预处理、编码、参考统计量、训练、续训、best.pt、最终评测、画图。
+- `run/04`–`07` 用 `TORCHRUN=echo` 空跑检查了拼出的命令。
+
+验证中发现并已修复的问题：
+
+1. HF 版 DINOv2 在前向时插值位置编码，不带 antialias，与 REPA 不同，部分 token 的对齐目标与 REPA 的余弦只有 0.11。
+   改为加载时按 REPA 的方式重采样。
+2. DINOv2 在 bf16 下少数 token 的目标方向偏差大（与 fp32 的余弦最低 0.19，fp16 为 0.97，两者速度相同），默认改为 fp16。
+3. 多卡时各 rank 的 EMA 初始化不一致（DDP 只同步了训练模型），评测会混用不同的 EMA。改为 DDP 同步后重置 EMA，
+   启动时检查各 rank 的模型和 EMA 完全一致。
+4. anaconda 的 MKL 版 numpy 先于 torch 导入时，fork 出的子进程被绑到 2 个核上，预处理从 875 img/s 掉到 161 img/s。
+   子进程启动时恢复 CPU 亲和性。
+
+没有验证的：真实 8 卡 NCCL 运行、L20 上的实际显存和吞吐、完整 200k 步的训练结果。所以服务器上先跑 `NPROC=8 bash run/smoke_test.sh`。
+
+## 常见问题
+
+- 容器里 NCCL 卡住：先试 `export NCCL_P2P_DISABLE=1`（可写进 `run/env.local.sh`）。
+- PCIe 多卡梯度同步慢：`nvidia-smi topo -m` 看卡间连接，`NCCL_DEBUG=INFO` 看 NCCL 走的是 P2P 还是 SHM；
+  训练日志的 img/s 明显低于上面的估算时可以加 `--grad-comm bf16`，梯度 all-reduce 通信量减半。
+- 两组 `06_eval.sh` 同时跑：`CUDA_VISIBLE_DEVICES=0,1,2,3 RUN=b2_repa bash run/06_eval.sh` 和
+  `CUDA_VISIBLE_DEVICES=4,5,6,7 RUN=b2_base bash run/06_eval.sh`（`--standalone` 会各自选空闲端口）。
+- 评测时显存不够：减小 `--eval-batch`（每卡采样 batch，默认 250）或 `--eval-vae-batch`（VAE 解码小批，默认 32）。
+- 服务器不能访问 Hugging Face：权重目录拷过去后设置 `HF_HUB_OFFLINE=1`，`VAE_PATH`、`DINO_PATH` 指向本地目录。
+- 两组实验端口冲突：`PORT_REPA`、`PORT_BASE`、`PORT` 改成别的端口。

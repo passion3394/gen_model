@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+# 各机器自己的路径配置，不入库
+run/env.local.sh
