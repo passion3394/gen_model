@@ -17,6 +17,8 @@
 gen_model/            Python 包
   models/sit.py       SiT（adaLN-Zero）+ REPA 投影头，S/B/L/XL 四种尺寸
   transport.py        线性插值 flow matching（v 预测）、REPA 损失、euler / heun / sde 采样器、CFG
+  models/autoencoder_kl.py  SD-VAE 的纯 PyTorch 实现（读 diffusers 格式权重，不依赖 diffusers）
+  models/dinov2.py    DINOv2 的纯 PyTorch 实现（读 HF 格式权重，不依赖 transformers）
   encoders.py         SD-VAE 编解码、DINOv2 特征（与 REPA 的 torch.hub 版逐位一致）
   fid.py              pytorch-fid 的 InceptionV3、Fréchet 距离
   evaluation.py       多卡生成样本 + 算 FID（训练中评测和最终评测共用）
@@ -25,18 +27,23 @@ gen_model/            Python 包
 scripts/              各步骤的 Python 入口（参数全部走命令行）
 run/                  各步骤的 shell 包装，路径统一从 run/env.sh 读取
   env.sh              路径接口
+  check_env.sh        运行前检查：Python 包、GPU、权重、数据目录、预处理进度（只读，约 20 秒）
   00_download_weights.sh … 07_plot.sh
   smoke_test.sh       5 类 × 40 张的全流程冒烟测试（单卡几分钟）
 ```
 
 ## 环境
 
+先跑检查，缺什么再装什么：
+
 ```bash
-# torch / torchvision 按服务器 CUDA 版本自行安装（需要 torch>=2.1；测试过 torch 2.5.0+cu124、Python 3.11）
-pip install -r requirements.txt
+bash run/check_env.sh                       # 每项 [ok] / [FAIL]，FAIL 后面给出修复命令，最后提示下一步
+pip install --no-deps pytorch-fid==0.3.0    # 例：检查提示缺 pytorch_fid 时（--no-deps 不会动已装的 torch）
 ```
 
-`diffusers` 限制在 `<0.36`：更新的版本要求 torch>=2.6，还会把 `huggingface_hub` 升到 1.x，和 transformers 4.x 冲突。
+运行时只需要 torch（>=2.1）、torchvision、numpy、pillow、safetensors、pytorch-fid、matplotlib，parquet 布局另需 pyarrow，
+`00_download_weights.sh` 另需 huggingface_hub（版本不限）。**不需要 diffusers 和 transformers**：SD-VAE 和 DINOv2 用本工程自带的实现
+读取官方权重文件，服务器上这两个库是什么版本、能不能导入都不影响。
 
 ## 把代码、数据、权重放到服务器上
 
@@ -44,7 +51,7 @@ pip install -r requirements.txt
 - 数据：放到 `FOOD101_ROOT`（默认 `/data/datasets/food-101`），三种布局都行（见下一节）。本机的
   `/data/datasets/food-101/food-101.zip` 解压后就是 `train/`、`test/` 两个目录，即 imagefolder 布局。
 - 权重：服务器能访问 Hugging Face 和 GitHub 就跑 `bash run/00_download_weights.sh`；不能的话把本机 `/data/weights`
-  整个上传到服务器同一路径（约 0.8 GB，三份权重本机已下载并加载验证过），再 `export HF_HUB_OFFLINE=1`。
+  整个上传到服务器同一路径（约 0.8 GB，三份权重本机已下载并加载验证过）。`VAE_PATH`、`DINO_PATH` 是本地目录时不会联网。
 
 ## 路径接口
 
@@ -81,6 +88,7 @@ pip install -r requirements.txt
 
 ```bash
 cd gen_model
+bash run/check_env.sh                  # 先检查环境和路径；之后每一步出问题都可以再跑一次，它会告诉你卡在哪一步
 bash run/00_download_weights.sh        # 约 0.8 GB；服务器不能联网就在别处跑完，把 WEIGHTS_DIR 整个拷过去
 bash run/01_prepare_data.sh            # 解码 + 裁剪，写 DATA_DIR/*_images.npy（约 20 GB）
 bash run/02_encode_latents.sh          # 8 卡 SD-VAE 编码原图和翻转图，写 train_latents.npy（约 5 GB）
@@ -134,7 +142,8 @@ bash run/07_plot.sh
 
 - 显存：参数、梯度、Adam 两个状态和 EMA 每个参数共 20 字节（L/2 约 9.3 GB），DDP 梯度桶再加 4 字节，再加激活。
   激活按本机 SiT-S/2 的实测值（bf16，每个 token、每层、每个隐藏维度约 51–58 字节）按宽度外推；B/2 每卡 64 张和
-  L/2 每卡 32 张的“token 数 × 层数”相同（196,608）。评测时训练激活已释放，VAE 每批解码 32 张约 5.5 GiB，不会超过训练峰值。
+  L/2 每卡 32 张的“token 数 × 层数”相同（196,608）。评测时训练激活已释放，VAE 每批解码 32 张的激活峰值约 7.5 GiB（本机实测），
+  不会超过训练峰值。
 - 时间：每张图的训练计算量取前向的 3 倍（B/2 前向 46 GFLOPs，L/2 161 GFLOPs），REPA 另加一次 DINOv2-B 前向 46 GFLOPs；
   按每卡 bf16 稠密峰值 120 TFLOPS（[L20 规格](https://flopper.io/gpu/nvidia-l20-48gb)）的 40% 计算。
   每 10k 步一次评测，20 次另计约 1–2 h。
@@ -164,7 +173,8 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 | 水平翻转 | 默认开（`--no-hflip` 关闭） | 无 | Food-101 训练集只有 75k 张，200k 步约 680 个 epoch；翻转图单独编码，不是把潜变量直接翻转 |
 | 训练精度 | bf16 autocast | fp16 + loss scaling | Ada 支持 bf16，不需要 loss scaling |
 | DINOv2 前向精度 | fp16 autocast（`--dino-dtype`） | fp16 autocast | bf16 下少数 token 的对齐目标偏差很大，见下一节 |
-| DINOv2 来源 | HF `facebook/dinov2-base` | torch.hub `dinov2_vitb14` | 方便离线拷贝；加载时按 REPA 的方式重采样位置编码，输出与 torch.hub 版逐位一致 |
+| DINOv2 实现 | 自带实现，读 HF `facebook/dinov2-base` 权重 | torch.hub `dinov2_vitb14` | 不依赖 transformers、方便离线拷贝；加载时按 REPA 的方式重采样位置编码，输出与 torch.hub 版逐位一致 |
+| SD-VAE 实现 | 自带实现，读 `stabilityai/sd-vae-ft-ema` 权重 | diffusers `AutoencoderKL` | 不依赖 diffusers；编码结果与 diffusers 逐位一致，解码差异在浮点误差以内 |
 | 训练中评测 | 每 10k 步算测试集 FID | 只存样本，训练后单独评测 | 练习要比较 FID 曲线 |
 
 ## 已做的验证（本机 3090 / CPU，只做数值对照和小子集流程检查，没有做正式训练）
@@ -176,7 +186,8 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 | SiT S/B/L/XL 结构 | 参数量、state_dict 键完全一致（权重可互相加载）；速度输出与投影特征最大相对误差 ≤ 8e-7 |
 | 训练损失 | 去噪损失、投影损失与官方 `SILoss` 一致（相对误差 ≤ 1e-7） |
 | 采样器 | euler / heun / Euler–Maruyama，CFG 1.8–4、引导区间 [0,0.7] 和 [0.3,0.8]，注入同一组噪声后最大相对误差 ≤ 3e-7 |
-| DINOv2 目标 | 64 张真实图上与官方 torch.hub `dinov2_vitb14`（含位置编码重采样）fp32 输出逐位一致 |
+| DINOv2 目标 | 自带实现在 64 张真实图上与官方 torch.hub `dinov2_vitb14`（含位置编码重采样）、transformers `Dinov2Model` 的 fp32 输出逐位一致；fp16 autocast 下与 torch.hub 逐 token 余弦最低 1.0000 |
+| SD-VAE | 自带实现与 diffusers `AutoencoderKL` 参数量相同（83,653,863）；16 张真实图编码的后验均值、标准差逐位一致；解码在 CPU 单张时逐位一致，批量时相对差 ≤ 1.4e-5，小于 diffusers 自身改变 batch 大小造成的差异；解码成 uint8 后 99.992% 的像素相同，其余差 1 |
 | FID | Fréchet 距离与 pytorch-fid 的实现一致（2048 维相对差 < 1e-7，快约 30 倍）；整条流程与 `python -m pytorch_fid` 读 PNG 的结果相对差 5.6e-4 |
 
 其他检查：
@@ -186,6 +197,8 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 - 三种数据布局（imagefolder 全量、parquet、ETH）的预处理结果逐像素一致，类别编号符合官方顺序。
 - 冒烟测试（5 类 × 40 张）单进程和 2 进程全流程通过：预处理、编码、参考统计量、训练、续训、best.pt、最终评测、画图。
 - `run/04`–`07` 用 `TORCHRUN=echo` 空跑检查了拼出的命令。
+- 在本机复现了服务器的包组合（huggingface_hub 2.7.0 + transformers 4.57 + diffusers + peft，`import transformers` 报的错与服务器相同），
+  在这个环境里跑通了 `check_env.sh`、01–03（极小子集，02 用 2 进程）和 `train.py --max-steps 0`（单进程和 2 进程，含 REPA、评测自检）。
 
 验证中发现并已修复的问题：
 
@@ -196,16 +209,21 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
    启动时检查各 rank 的模型和 EMA 完全一致。
 4. anaconda 的 MKL 版 numpy 先于 torch 导入时，fork 出的子进程被绑到 2 个核上，预处理从 875 img/s 掉到 161 img/s。
    子进程启动时恢复 CPU 亲和性。
+5. 服务器上 transformers 4.x 要求 huggingface_hub < 1.0，而装的是 2.7.0，`import transformers` 直接失败；diffusers 又会经由 peft
+   导入 transformers，所以 02 加载 VAE 时报错。改为自带 SD-VAE 和 DINOv2 实现，不再导入这两个库。
 
 没有验证的：真实 8 卡 NCCL 运行、L20 上的实际显存和吞吐、完整 200k 步的训练结果。所以服务器上先跑 `NPROC=8 bash run/smoke_test.sh`。
 
 ## 常见问题
 
+- 报 `huggingface-hub>=0.34.0,<1.0 is required ... but found huggingface-hub==2.x`：这是旧版代码通过 diffusers / transformers
+  加载权重时的错误，更新到当前代码即可，不需要改服务器上的包。
+- 02 中途失败后重跑：`train_latents.npy` 在 `latents_meta.json` 写入前都算未完成，直接重新运行 `bash run/02_encode_latents.sh` 会从头编码。
 - 容器里 NCCL 卡住：先试 `export NCCL_P2P_DISABLE=1`（可写进 `run/env.local.sh`）。
 - PCIe 多卡梯度同步慢：`nvidia-smi topo -m` 看卡间连接，`NCCL_DEBUG=INFO` 看 NCCL 走的是 P2P 还是 SHM；
   训练日志的 img/s 明显低于上面的估算时可以加 `--grad-comm bf16`，梯度 all-reduce 通信量减半。
 - 两组 `06_eval.sh` 同时跑：`CUDA_VISIBLE_DEVICES=0,1,2,3 RUN=b2_repa bash run/06_eval.sh` 和
   `CUDA_VISIBLE_DEVICES=4,5,6,7 RUN=b2_base bash run/06_eval.sh`（`--standalone` 会各自选空闲端口）。
 - 评测时显存不够：减小 `--eval-batch`（每卡采样 batch，默认 250）或 `--eval-vae-batch`（VAE 解码小批，默认 32）。
-- 服务器不能访问 Hugging Face：权重目录拷过去后设置 `HF_HUB_OFFLINE=1`，`VAE_PATH`、`DINO_PATH` 指向本地目录。
+- 服务器不能访问 Hugging Face：权重目录拷过去，`VAE_PATH`、`DINO_PATH` 指向本地目录即可，加载时不会联网。
 - 两组实验端口冲突：`PORT_REPA`、`PORT_BASE`、`PORT` 改成别的端口。

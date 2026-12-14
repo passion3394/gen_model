@@ -1,12 +1,11 @@
 # torch / torchvision 请按服务器的 CUDA 版本自行安装，这里不列出，避免 pip 覆盖已有的 GPU 版 torch。
-# 本工程在 torch 2.5.0+cu124、Python 3.11 上测试过。
+# 需要 torch>=2.1；测试过 torch 2.5.0+cu124、Python 3.11。
+# 不需要 diffusers / transformers：SD-VAE 和 DINOv2 用本工程自带的实现读取官方权重，
+# 服务器上这两个库是什么版本、能不能导入都不影响。装完后运行 bash run/check_env.sh 检查。
 numpy
-scipy
 pillow
-pyarrow                    # 只有 parquet 布局的数据需要
-matplotlib
 safetensors
-transformers>=4.40,<5      # DINOv2（REPA 对齐目标）
-huggingface_hub>=0.34,<1.0 # transformers 4.x 不兼容 huggingface_hub 1.x
-diffusers>=0.27,<0.36      # SD-VAE；更新的版本要求 torch>=2.6，并会把 huggingface_hub 升到与 transformers 4.x 冲突的版本
-pytorch-fid==0.3.0         # FID 用的 InceptionV3 结构与权重
+matplotlib
+pytorch-fid==0.3.0         # FID 用的 InceptionV3
+pyarrow                    # 只有 parquet 布局的数据需要
+huggingface_hub            # 只有 scripts/download_weights.py 需要，版本不限
