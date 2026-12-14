@@ -224,11 +224,18 @@ def main():
     if rank == 0:
         write_json(run_dir / "args.json", {**vars(args), "world_size": world, "local_batch": local_batch,
                                            "num_classes": num_classes, "resumed_from": str(ckpt_path) if ckpt_path else None})
-        if start_step > 0:  # 丢掉 checkpoint 之后的旧日志，避免曲线重复
+        # 清掉起点之后的旧记录：续训时丢掉 checkpoint 之后的，从头训练时（之前的运行没撑到第一个 checkpoint
+        # 就被中断）全部丢掉，避免曲线上混进上一次运行的点
+        if metrics_path.is_file():
             rows = [r for r in read_jsonl(metrics_path) if r.get("step", 0) <= start_step]
             with open(metrics_path, "w") as f:
                 for r in rows:
                     f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        for p in samples_dir.glob("step_*.png"):
+            if int(p.stem.split("_")[1]) > start_step:
+                p.unlink()
+        if start_step == 0 and (ckpt_dir / "best.pt").is_file():
+            (ckpt_dir / "best.pt").unlink()  # 上一次被中断的运行留下的，不属于这次训练
     n_params = count_params(raw_model)
     n_proj = sum(p.numel() for p in raw_model.projectors.parameters())
     log(f"run_dir={run_dir}")

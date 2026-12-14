@@ -29,6 +29,8 @@ run/                  各步骤的 shell 包装，路径统一从 run/env.sh 读
   env.sh              路径接口
   check_env.sh        运行前检查：Python 包、GPU、权重、数据目录、预处理进度（只读，约 20 秒）
   00_download_weights.sh … 07_plot.sh
+  status.sh / stop.sh 查看 / 停止后台任务（04–06 在后台运行）
+  launch_lib.sh       后台启动、跟踪启动日志的公共函数
   smoke_test.sh       5 类 × 40 张的全流程冒烟测试（单卡几分钟）
 ```
 
@@ -84,7 +86,10 @@ pip install --no-deps pytorch-fid==0.3.0    # 例：检查提示缺 pytorch_fid 
 
 ## 在 8×L20 上运行
 
-建议每一步都放在 tmux 里跑。
+01–03 和冒烟测试几分钟就结束，直接在前台跑。04、05、06 会自动放到后台运行，与网页终端脱离：
+在终端里按 Ctrl+C、关闭或刷新网页终端都不会中断它们，不需要再套 nohup 或 tmux。
+04 / 05 启动后会显示启动日志，等每个实验都打出第一条训练步日志（约 1–3 分钟，含 img/s、显存和预计剩余时间）后退出；
+06 会一直显示采样进度直到评测结束。之后用 `bash run/status.sh` 看进度，`bash run/stop.sh <实验名>` 停止。
 
 ```bash
 cd gen_model
@@ -96,10 +101,11 @@ bash run/03_ref_stats.sh               # 测试集 / 训练集 Inception 统计�
 NPROC=8 bash run/smoke_test.sh         # 建议：5 类小子集用 8 卡走一遍全流程（几分钟），确认 NCCL、多卡评测、续训都正常
                                        #       产物在 /tmp/gen_model_smoke，不影响 WORK_DIR
 
-nohup bash run/04_train_b2_compare.sh > b2.nohup.log 2>&1 &   # Run 1
+bash run/04_train_b2_compare.sh        # Run 1：两个实验在后台开始训练
+bash run/status.sh                     # 随时看进度：是否在运行、最新训练步、最近一次 FID、各 GPU 利用率
 bash run/07_plot.sh                    # 训练途中随时画曲线：RUNS_DIR/plots/b2_compare.{png,md}
 
-nohup bash run/05_train_l2_repa.sh > l2.nohup.log 2>&1 &      # Run 2（等 Run 1 结束后再跑）
+bash run/05_train_l2_repa.sh           # Run 2（等 Run 1 结束后再跑）
 
 RUN=b2_repa bash run/06_eval.sh        # 最终评测：25,250 样本、SDE 250 步、不用 CFG
 RUN=b2_base bash run/06_eval.sh
@@ -111,10 +117,15 @@ bash run/07_plot.sh
 常用的覆盖方式：`STEPS=100000`、`REPA_GPUS=0,1 BASE_GPUS=2,3`、`GPUS=0,1,2,3`、`PATIENCE=5`；
 脚本末尾的额外参数原样传给 `scripts/train.py`，例如 `bash run/04_train_b2_compare.sh --eval-every 5000`。
 
-### 中断与续训
+### 停止、中断与续训
 
-同名实验再次启动时自动从 `ckpt/` 里最新的 `step_*.pt` 续训（每 10k 步存一次，保留最近 3 个）。数据顺序由全局步数决定，
-和卡数无关，换卡数续训也能接上。决定模型结构的参数（模型、是否 REPA、encoder_depth 等）和 checkpoint 不一致时会直接报错。
+- 停止：`bash run/stop.sh b2_repa b2_base`（不带参数列出正在运行的任务）。它会结束任务的全部进程，60 秒内没退出的强制结束。
+- 续训：同名实验再次启动（重新跑 04 / 05）时自动从 `ckpt/` 里最新的 `step_*.pt` 续训，每 10k 步存一次、保留最近 3 个，
+  所以停止或机器重启最多损失 10k 步。数据顺序由全局步数决定，和卡数无关，换卡数续训也能接上。
+  决定模型结构的参数（模型、是否 REPA、encoder_depth 等）和 checkpoint 不一致时会直接报错。
+- 上一次运行在第一个 checkpoint 之前就被中断时，再启动会从头训练，并清掉上次留下的 `metrics.jsonl` 记录、样本图和 `best.pt`；
+  续训时只清掉 checkpoint 之后的记录。
+- 同一个实验已经在运行时，再跑 04 / 05 不会重复启动。
 
 ### 输出
 
@@ -129,6 +140,9 @@ bash run/07_plot.sh
 | `ckpt/best.pt` | 测试集 FID 最好时的 EMA 权重 |
 | `samples/step_XXXXXXX.png` | 每次评测时固定噪声、固定类别的 32 张样本 |
 | `eval/*.json`、`eval/*_grid.png` | `06_eval.sh` 的结果：对测试集和训练集的 FID、对应样本数的真实数据下限 |
+
+`RUNS_DIR/` 下每个后台任务（实验名，评测任务是 `eval_<实验名>`）还有三个文件：`<任务名>.stdout.log` 是全部 rank 的
+原始输出（报错堆栈在这里，每次启动前有一行 `===== 时间 启动 =====`），`<任务名>.pid` 是进程组号，`<任务名>.exitcode` 是结束时的退出码。
 
 `RUNS_DIR/plots/*.md` 里有汇总表和收敛对比：取基线最好 FID 及其步数，找 REPA 第一次达到这个 FID 的步数，两者之比就是 REPA 论文里说的加速倍数。
 
@@ -216,14 +230,17 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 
 ## 常见问题
 
+- `stdout.log` 里有 `SignalException: Process ... got signal: 2`（或 `15`）和 `Sending process ... closing signal SIGTERM`：
+  这不是训练报错，是 torchrun 收到中断信号（2 = Ctrl+C，15 = 终止）后在结束各 rank。旧版 04 在前台等待，终端里按 Ctrl+C
+  就会停掉训练；当前版本的任务与终端脱离，不会再这样。真正的训练报错是 `[rankN]: Traceback ...` 加最后一行异常。
 - 报 `huggingface-hub>=0.34.0,<1.0 is required ... but found huggingface-hub==2.x`：这是旧版代码通过 diffusers / transformers
   加载权重时的错误，更新到当前代码即可，不需要改服务器上的包。
 - 02 中途失败后重跑：`train_latents.npy` 在 `latents_meta.json` 写入前都算未完成，直接重新运行 `bash run/02_encode_latents.sh` 会从头编码。
 - 容器里 NCCL 卡住：先试 `export NCCL_P2P_DISABLE=1`（可写进 `run/env.local.sh`）。
 - PCIe 多卡梯度同步慢：`nvidia-smi topo -m` 看卡间连接，`NCCL_DEBUG=INFO` 看 NCCL 走的是 P2P 还是 SHM；
   训练日志的 img/s 明显低于上面的估算时可以加 `--grad-comm bf16`，梯度 all-reduce 通信量减半。
-- 两组 `06_eval.sh` 同时跑：`CUDA_VISIBLE_DEVICES=0,1,2,3 RUN=b2_repa bash run/06_eval.sh` 和
-  `CUDA_VISIBLE_DEVICES=4,5,6,7 RUN=b2_base bash run/06_eval.sh`（`--standalone` 会各自选空闲端口）。
+- 两组评测同时跑：先 `GPUS=0,1,2,3 RUN=b2_repa bash run/06_eval.sh`，看到采样进度后按 Ctrl+C（只停止查看，评测继续），
+  再 `GPUS=4,5,6,7 RUN=b2_base bash run/06_eval.sh`；进度用 `bash run/status.sh` 看（`--standalone` 会各自选空闲端口）。
 - 评测时显存不够：减小 `--eval-batch`（每卡采样 batch，默认 250）或 `--eval-vae-batch`（VAE 解码小批，默认 32）。
 - 服务器不能访问 Hugging Face：权重目录拷过去，`VAE_PATH`、`DINO_PATH` 指向本地目录即可，加载时不会联网。
 - 两组实验端口冲突：`PORT_REPA`、`PORT_BASE`、`PORT` 改成别的端口。

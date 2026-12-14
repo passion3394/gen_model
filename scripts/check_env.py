@@ -33,6 +33,14 @@ def short_err(e):
 def check_packages():
     print("1) Python 包")
     print(f"  python {sys.version.split()[0]}  ({sys.executable})")
+    import shutil
+
+    for cmd, use, pkg in (("setsid", "run/04–06 用它让任务与终端脱离", "util-linux"),
+                          ("ps", "run/stop.sh、status.sh 用它查找任务的进程", "procps")):
+        if shutil.which(cmd):
+            ok(f"{cmd}（{use}）")
+        else:
+            fail(f"缺少 {cmd} 命令（{use}）", f"apt-get install -y {pkg}")
     required = [("torch", "按服务器 CUDA 版本安装"), ("torchvision", "按服务器 CUDA 版本安装"),
                 ("numpy", "pip install numpy"), ("PIL", "pip install pillow"),
                 ("safetensors", "pip install --no-deps safetensors"),

@@ -48,6 +48,14 @@ count_list() {  # "0,1,2,3" -> 4
   echo "$1" | tr ',' '\n' | grep -c . || true
 }
 
+gpu_list() {  # 可见 GPU 的编号列表，如 0,1,2,3,4,5,6,7（设置了 CUDA_VISIBLE_DEVICES 时就用它）
+  if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then
+    echo "$CUDA_VISIBLE_DEVICES"
+  else
+    seq -s, 0 $(($(gpu_count) - 1))
+  fi
+}
+
 print_env() {
   echo "PROJECT_ROOT=$PROJECT_ROOT"
   echo "FOOD101_ROOT=$FOOD101_ROOT (layout=$FOOD101_LAYOUT)"
