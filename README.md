@@ -28,7 +28,7 @@ scripts/              各步骤的 Python 入口（参数全部走命令行）
 run/                  各步骤的 shell 包装，路径统一从 run/env.sh 读取
   env.sh              路径接口
   check_env.sh        运行前检查：Python 包、GPU、权重、数据目录、预处理进度（只读，约 20 秒）
-  00_download_weights.sh … 07_plot.sh
+  00_download_weights.sh … 08_nearest_train.sh
   status.sh / stop.sh 查看 / 停止后台任务（04–06 在后台运行）
   launch_lib.sh       后台启动、跟踪启动日志的公共函数
   smoke_test.sh       5 类 × 40 张的全流程冒烟测试（单卡几分钟）
@@ -140,11 +140,37 @@ bash run/07_plot.sh
 | `ckpt/best.pt` | 测试集 FID 最好时的 EMA 权重 |
 | `samples/step_XXXXXXX.png` | 每次评测时固定噪声、固定类别的 32 张样本 |
 | `eval/*.json`、`eval/*_grid.png` | `06_eval.sh` 的结果：对测试集和训练集的 FID、对应样本数的真实数据下限 |
+| `vis/`（06 用 `--out-dir` 指定） | 看图用的小批样本 `cfg4_grid.png`，以及 `08_nearest_train.sh` 的最近邻对比 `cfg4_nn_dinov2/`（见下一节） |
 
 `RUNS_DIR/` 下每个后台任务（实验名，评测任务是 `eval_<实验名>`）还有三个文件：`<任务名>.stdout.log` 是全部 rank 的
 原始输出（报错堆栈在这里，每次启动前有一行 `===== 时间 启动 =====`），`<任务名>.pid` 是进程组号，`<任务名>.exitcode` 是结束时的退出码。
 
 `RUNS_DIR/plots/*.md` 里有汇总表和收敛对比：取基线最好 FID 及其步数，找 REPA 第一次达到这个 FID 的步数，两者之比就是 REPA 论文里说的加速倍数。
+
+### 看样本图、检查是否背下训练图
+
+训练中每次评测存的 `samples/step_XXXXXXX.png` 用固定的噪声和类别，同一实验按步数往后翻能看到训练进展，
+不同实验同一步的格子一一对应。想看开 CFG 的样本，用 06 只生成 64 张，放到单独的 `vis/` 目录
+（两个模型用同一组类别和噪声；日志里的 FID 只有 64 个样本，忽略即可）：
+
+```bash
+source run/env.sh                      # 让命令行里的 $RUNS_DIR 有值
+GPUS=0 RUN=b2_repa bash run/06_eval.sh --num-samples 64 --cfg-scale 4.0 --tag cfg4 --out-dir "$RUNS_DIR/b2_repa/vis"
+GPUS=0 RUN=b2_base bash run/06_eval.sh --num-samples 64 --cfg-scale 4.0 --tag cfg4 --out-dir "$RUNS_DIR/b2_base/vis"
+RUN=b2_repa bash run/08_nearest_train.sh   # 在训练集里找与这 64 张最相似的图，并排显示（前台运行）
+RUN=b2_base bash run/08_nearest_train.sh
+```
+
+- 08 读 `vis/cfg4_grid.png` 和 `vis/cfg4.json`，把拼图切回 64 张，类别按 json 里的样本数、卡数、种子还原（与 06 的分配方式相同）。
+  其他拼图用 `TAG=`、`SRC_DIR=` 指定，例如 `SRC_DIR="$RUNS_DIR/b2_repa/eval" TAG=<json 文件名去掉 .json>`。
+- 结果在 `vis/cfg4_nn_dinov2/`：先看 `summary.txt`；`row1.jpg` … `row8.jpg` 对应拼图的第 1～8 行，每行最左是生成图，
+  右边是训练集里最相似的 5 张（`--topk` 改），标相似度、训练集编号和类别，类别与生成图不同时标红。
+- 特征默认是 DINOv2-B/14 的 CLS token，`--feature inception` 换成 FID 用的 Inception，都用余弦相似度。训练时用了随机水平翻转，
+  所以生成图的原图和翻转图都参与匹配；翻转后匹配上的训练图也翻转后显示，标 `flip`。
+- 真实图基线：随机 1000 张测试图（模型没见过）同样在训练集里找最近邻，`summary.txt` 给出它的分位数；
+  不低于基线 99% 分位的训练图加红框。
+- 第一次运行要给 75,750 张训练图提特征（本机 3090 约 1.5 分钟），缓存到 `DATA_DIR/nn_train_<特征>.npy`，之后几秒钟；
+  训练集文件变了会自动重算。
 
 ## 显存与时间（估算，以服务器日志为准）
 
@@ -173,6 +199,10 @@ bash run/07_plot.sh
 - **和论文数字不可比**：数据集不同；本工程用 pytorch-fid 的 Inception，REPA 论文用 ADM 的 TensorFlow 评测脚本。
 - **REPA 那一组每步更慢**：每步要多跑一次 DINOv2-B 前向。B/2 下这部分开销占比明显，同样 200k 步 REPA 组会晚结束，
   比较时按步数对齐，不按墙钟时间对齐。
+- **最近邻相似度只用来初筛**：本机全量 Food-101 上，随机 1000 张测试图到训练集最近邻的 DINOv2 余弦 p50 0.818、p99 0.950；
+  其中 2 张不低于 0.99，1 张与训练集里的图逐像素相同，说明 Food-101 的训练集和测试集之间本身就有重复照片。
+  同一道菜（例如蒸笼里的小笼包）不同照片的相似度也能到 0.94 左右。判断是否背图要看并排图：构图、餐具、背景都和某张训练图一致，
+  只差细节，才算背下了训练图。
 
 ## 与 REPA 官方实现的关系
 
@@ -211,6 +241,9 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 - 三种数据布局（imagefolder 全量、parquet、ETH）的预处理结果逐像素一致，类别编号符合官方顺序。
 - 冒烟测试（5 类 × 40 张）单进程和 2 进程全流程通过：预处理、编码、参考统计量、训练、续训、best.pt、最终评测、画图。
 - `run/04`–`07` 用 `TORCHRUN=echo` 空跑检查了拼出的命令。
+- `08_nearest_train.sh`：用已知答案的拼图检查（64 格里训练图原样、水平翻转、加 ±12 的噪声、换成测试图各 16 张）。DINOv2 特征下，
+  前三种 48 张全部找回原图，翻转全部识别正确；Inception 特征下也全部找回原图，但加噪声的有 1 张把翻转判反。
+  2 卡评测、最后一行没填满（13 张）的拼图也能正确切分、还原类别。全量训练集在本机 3090 上首次提特征 92 秒，整个脚本 101 秒。
 - 在本机复现了服务器的包组合（huggingface_hub 2.7.0 + transformers 4.57 + diffusers + peft，`import transformers` 报的错与服务器相同），
   在这个环境里跑通了 `check_env.sh`、01–03（极小子集，02 用 2 进程）和 `train.py --max-steps 0`（单进程和 2 进程，含 REPA、评测自检）。
 
