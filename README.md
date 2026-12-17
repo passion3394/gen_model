@@ -32,6 +32,7 @@ run/                  各步骤的 shell 包装，路径统一从 run/env.sh 读
   status.sh / stop.sh 查看 / 停止后台任务（04–06 在后台运行）
   launch_lib.sh       后台启动、跟踪启动日志的公共函数
   smoke_test.sh       5 类 × 40 张的全流程冒烟测试（单卡几分钟）
+results/              服务器上的测试结果：样本拼图和训练集最近邻对照（见文末“测试过程”）
 ```
 
 ## 环境
@@ -277,3 +278,80 @@ DINOv2 预处理与位置编码重采样、euler / heun / Euler–Maruyama 采�
 - 评测时显存不够：减小 `--eval-batch`（每卡采样 batch，默认 250）或 `--eval-vae-batch`（VAE 解码小批，默认 32）。
 - 服务器不能访问 Hugging Face：权重目录拷过去，`VAE_PATH`、`DINO_PATH` 指向本地目录即可，加载时不会联网。
 - 两组实验端口冲突：`PORT_REPA`、`PORT_BASE`、`PORT` 改成别的端口。
+
+## 测试过程
+
+服务器（8×L20）上 Run 1 训练完后做的检查：用 b2_repa 和 b2_base 的 `best.pt`（测试集 FID 最好时的 EMA 权重，
+分别在第 170k 步和第 190k 步）各生成 64 张开 CFG 的样本，再到训练集里找与每张样本最相似的图，看模型有没有背下训练图。
+`results/` 里是服务器上的原始输出，`summary.txt` 和 `nn.json` 里的路径是服务器上的路径。
+
+### 1. 生成样本
+
+```bash
+source run/env.sh
+GPUS=0 RUN=b2_repa bash run/06_eval.sh --num-samples 64 --cfg-scale 4.0 --tag cfg4 --out-dir "$RUNS_DIR/b2_repa/vis"
+GPUS=0 RUN=b2_base bash run/06_eval.sh --num-samples 64 --cfg-scale 4.0 --tag cfg4 --out-dir "$RUNS_DIR/b2_base/vis"
+```
+
+采样设置：SDE 250 步、fp32，整条轨迹都用 CFG 4.0，单卡、seed 0。两个模型用的是同一组类别和初始噪声，
+所以两张拼图的同一格一一对应。两个实验的 `vis/cfg4_grid.png` 拷出后分别改名为 `results/cfg4_grid_repa.png` 和
+`results/cfg4_grid_base.png`：
+
+| b2_repa（SiT-B/2 + REPA，170k 步） | b2_base（SiT-B/2，190k 步） |
+|---|---|
+| ![b2_repa 的 64 张样本](results/cfg4_grid_repa.png) | ![b2_base 的 64 张样本](results/cfg4_grid_base.png) |
+
+<details>
+<summary>每格的类别（两张拼图相同）</summary>
+
+| 行 | 第 1 列 | 第 2 列 | 第 3 列 | 第 4 列 | 第 5 列 | 第 6 列 | 第 7 列 | 第 8 列 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | fried_rice | garlic_bread | cheese_plate | beef_carpaccio | gnocchi | chocolate_cake | escargots | beignets |
+| 2 | edamame | baklava | macarons | chicken_quesadilla | croque_madame | chocolate_mousse | french_toast | caesar_salad |
+| 3 | french_fries | beef_tartare | carrot_cake | caprese_salad | ceviche | gyoza | bread_pudding | frozen_yogurt |
+| 4 | greek_salad | lobster_bisque | hot_dog | cheesecake | lobster_roll_sandwich | hot_and_sour_soup | breakfast_burrito | baby_back_ribs |
+| 5 | guacamole | dumplings | lasagna | grilled_cheese_sandwich | donuts | bruschetta | crab_cakes | beet_salad |
+| 6 | chicken_curry | apple_pie | macaroni_and_cheese | creme_brulee | fish_and_chips | grilled_salmon | eggs_benedict | french_onion_soup |
+| 7 | fried_calamari | churros | huevos_rancheros | club_sandwich | hummus | filet_mignon | deviled_eggs | chicken_wings |
+| 8 | hamburger | cannoli | cup_cakes | foie_gras | bibimbap | clam_chowder | ice_cream | falafel |
+
+</details>
+
+两张拼图里的样本基本都能认出是对应的菜。同一格的构图很像、细节不同，例如第 2 行第 3 格的马卡龙都是粉、黄、蓝叠在一起，
+第 4 行第 4 格都是黄盘子中间一摊红色酱汁。这是同一个初始噪声分别经过两个模型的结果，真实照片之间不会有这种逐格对应。
+
+### 2. 在训练集里找最相似的图
+
+```bash
+RUN=b2_repa bash run/08_nearest_train.sh
+RUN=b2_base bash run/08_nearest_train.sh
+```
+
+两个实验的 `vis/cfg4_nn_dinov2/` 拷出后分别改名为 `results/cfg4_nn_dinov2_repa/` 和 `results/cfg4_nn_dinov2_base/`。
+`rowN.jpg` 对应拼图第 N 行，每行最左是生成图，右边是训练集里 DINOv2 特征最相似的 5 张；`summary.txt` 是汇总。
+
+| | 最近邻相似度 p50 | p90 | 最高 | 不低于真实图基线 p99（0.950）的张数 |
+|---|---|---|---|---|
+| 真实图基线：随机 1000 张测试图 | 0.818 | 0.906 | 1.000 | |
+| b2_repa | 0.833 | 0.897 | 0.943 | 0 |
+| b2_base | 0.834 | 0.910 | 0.950 | 1（第 5 行第 2 格） |
+
+两个模型相似度最高的都是第 5 行第 2 格的小笼包（b2_repa 0.943，b2_base 0.950）。b2_base 这张是唯一加了红框的，
+对照在 `results/cfg4_nn_dinov2_base/row5.jpg` 的第 2 行：最相似的 5 张训练图都是蒸笼里的小笼包，
+但个数、摆放、垫纸和背景都和生成图不同。
+
+![b2_base 拼图第 5 行的最近邻对照](results/cfg4_nn_dinov2_base/row5.jpg)
+
+### 3. 结论
+
+- 两个模型的 64 张样本里没有发现背下训练图的情况。两个模型相似度最高的前 5 张都逐张对比过（小笼包、总汇三明治、薯条、
+  魔鬼蛋、胡萝卜蛋糕、炸鱼薯条），和最近的训练图只是同一道菜、构图相近，摆放、餐具和背景都不同。
+- 生成图最近邻相似度的中位数（0.833、0.834）比真实测试图（0.818）略高，CFG 4.0 让样本更接近各类菜最常见的样子。
+  b2_base 的 p90 和最高值比 b2_repa 略高，但只有 64 张样本，这点差别说明不了哪个模型更容易背图。
+- 最相似的训练图和生成图不是同一类的：b2_repa 有 5 张（例如第 4 行第 4 格的 cheesecake 最像 panna_cotta，
+  第 1 行第 6 格的 chocolate_cake 最像 red_velvet_cake），b2_base 有 1 张（第 8 行第 7 格的 ice_cream 最像 chocolate_cake）。
+  这几张的最高相似度只有 0.50～0.78，低于真实图基线的中位数，和训练集里的图都不太像，更可能是这几张画得不太像本类，不是背图。
+- 真实图基线的最高值是 1.000，原因在 Food-101 本身：训练集和测试集之间有重复照片。本机核对过同样抽到的 1000 张测试图，
+  其中 1 张和训练集里的图逐像素相同。
+- 这里只看了 64 张开 CFG 的样本。要更全面地判断是否背图，还要看完整评测（`RUN=b2_repa bash run/06_eval.sh`，
+  25,250 张、不开 CFG）里测试集 FID 和训练集 FID 的差距。

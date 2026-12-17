@@ -1,0 +1,2852 @@
+{
+  "grid": "/data/nas/laymu/codes/gen_model/runs/b2_repa/vis/cfg4_grid.png",
+  "eval_json": "/data/nas/laymu/codes/gen_model/runs/b2_repa/vis/cfg4.json",
+  "eval": {
+    "ckpt": "/data/nas/laymu/codes/gen_model/runs/b2_repa/ckpt/best.pt",
+    "step": 170000,
+    "weights": "ema",
+    "sampler": {
+      "method": "sde",
+      "num_steps": 250,
+      "cfg_scale": 4.0,
+      "guidance_low": 0.0,
+      "guidance_high": 1.0,
+      "amp_dtype": "fp32"
+    },
+    "seed": 0,
+    "world_size": 1,
+    "num_samples": 64
+  },
+  "ncol": 8,
+  "feature": "dinov2",
+  "extractor": "dinov2-cls@224:/data/nas/laymu/weights/dinov2-base",
+  "train_count": 75750,
+  "topk": 5,
+  "flip_search": true,
+  "baseline": {
+    "n": 1000,
+    "seed": 0,
+    "p50": 0.8184859454631805,
+    "p90": 0.9061353862285614,
+    "p99": 0.9501325339078903,
+    "max": 1.0000003576278687
+  },
+  "samples": [
+    {
+      "index": 0,
+      "row": 1,
+      "col": 1,
+      "label": 44,
+      "class": "fried_rice",
+      "neighbors": [
+        {
+          "train_index": 33230,
+          "label": 44,
+          "class": "fried_rice",
+          "sim": 0.8741623759269714,
+          "flip": false
+        },
+        {
+          "train_index": 33151,
+          "label": 44,
+          "class": "fried_rice",
+          "sim": 0.8690260648727417,
+          "flip": false
+        },
+        {
+          "train_index": 33600,
+          "label": 44,
+          "class": "fried_rice",
+          "sim": 0.867518961429596,
+          "flip": false
+        },
+        {
+          "train_index": 33549,
+          "label": 44,
+          "class": "fried_rice",
+          "sim": 0.8660178184509277,
+          "flip": false
+        },
+        {
+          "train_index": 33271,
+          "label": 44,
+          "class": "fried_rice",
+          "sim": 0.8633940815925598,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "row": 1,
+      "col": 2,
+      "label": 46,
+      "class": "garlic_bread",
+      "neighbors": [
+        {
+          "train_index": 34872,
+          "label": 46,
+          "class": "garlic_bread",
+          "sim": 0.7428527474403381,
+          "flip": true
+        },
+        {
+          "train_index": 34960,
+          "label": 46,
+          "class": "garlic_bread",
+          "sim": 0.7312381267547607,
+          "flip": true
+        },
+        {
+          "train_index": 35031,
+          "label": 46,
+          "class": "garlic_bread",
+          "sim": 0.6932564973831177,
+          "flip": false
+        },
+        {
+          "train_index": 34837,
+          "label": 46,
+          "class": "garlic_bread",
+          "sim": 0.6919072866439819,
+          "flip": true
+        },
+        {
+          "train_index": 34578,
+          "label": 46,
+          "class": "garlic_bread",
+          "sim": 0.6737344861030579,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "row": 1,
+      "col": 3,
+      "label": 17,
+      "class": "cheese_plate",
+      "neighbors": [
+        {
+          "train_index": 13081,
+          "label": 17,
+          "class": "cheese_plate",
+          "sim": 0.7193982005119324,
+          "flip": true
+        },
+        {
+          "train_index": 12816,
+          "label": 17,
+          "class": "cheese_plate",
+          "sim": 0.7111107110977173,
+          "flip": true
+        },
+        {
+          "train_index": 13142,
+          "label": 17,
+          "class": "cheese_plate",
+          "sim": 0.7067013382911682,
+          "flip": true
+        },
+        {
+          "train_index": 12867,
+          "label": 17,
+          "class": "cheese_plate",
+          "sim": 0.6976247429847717,
+          "flip": false
+        },
+        {
+          "train_index": 12910,
+          "label": 17,
+          "class": "cheese_plate",
+          "sim": 0.6952211856842041,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "row": 1,
+      "col": 4,
+      "label": 3,
+      "class": "beef_carpaccio",
+      "neighbors": [
+        {
+          "train_index": 2667,
+          "label": 3,
+          "class": "beef_carpaccio",
+          "sim": 0.8150955438613892,
+          "flip": true
+        },
+        {
+          "train_index": 2766,
+          "label": 3,
+          "class": "beef_carpaccio",
+          "sim": 0.8088817000389099,
+          "flip": true
+        },
+        {
+          "train_index": 2757,
+          "label": 3,
+          "class": "beef_carpaccio",
+          "sim": 0.8064706921577454,
+          "flip": true
+        },
+        {
+          "train_index": 2780,
+          "label": 3,
+          "class": "beef_carpaccio",
+          "sim": 0.7761574983596802,
+          "flip": true
+        },
+        {
+          "train_index": 2950,
+          "label": 3,
+          "class": "beef_carpaccio",
+          "sim": 0.7743195295333862,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 5,
+      "label": 47,
+      "class": "gnocchi",
+      "neighbors": [
+        {
+          "train_index": 35351,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.8770644068717957,
+          "flip": true
+        },
+        {
+          "train_index": 35756,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.8580690622329712,
+          "flip": true
+        },
+        {
+          "train_index": 35604,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.8509743213653564,
+          "flip": false
+        },
+        {
+          "train_index": 35373,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.8388960361480713,
+          "flip": true
+        },
+        {
+          "train_index": 35539,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.831649899482727,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 6,
+      "label": 21,
+      "class": "chocolate_cake",
+      "neighbors": [
+        {
+          "train_index": 62504,
+          "label": 83,
+          "class": "red_velvet_cake",
+          "sim": 0.7810637950897217,
+          "flip": true
+        },
+        {
+          "train_index": 16733,
+          "label": 22,
+          "class": "chocolate_mousse",
+          "sim": 0.7759571671485901,
+          "flip": true
+        },
+        {
+          "train_index": 16306,
+          "label": 21,
+          "class": "chocolate_cake",
+          "sim": 0.7723096013069153,
+          "flip": true
+        },
+        {
+          "train_index": 15829,
+          "label": 21,
+          "class": "chocolate_cake",
+          "sim": 0.772132396697998,
+          "flip": true
+        },
+        {
+          "train_index": 62645,
+          "label": 83,
+          "class": "red_velvet_cake",
+          "sim": 0.7688888907432556,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "row": 1,
+      "col": 7,
+      "label": 35,
+      "class": "escargots",
+      "neighbors": [
+        {
+          "train_index": 26663,
+          "label": 35,
+          "class": "escargots",
+          "sim": 0.8008220791816711,
+          "flip": false
+        },
+        {
+          "train_index": 26882,
+          "label": 35,
+          "class": "escargots",
+          "sim": 0.7881428003311157,
+          "flip": false
+        },
+        {
+          "train_index": 26746,
+          "label": 35,
+          "class": "escargots",
+          "sim": 0.772009015083313,
+          "flip": false
+        },
+        {
+          "train_index": 26304,
+          "label": 35,
+          "class": "escargots",
+          "sim": 0.7671153545379639,
+          "flip": false
+        },
+        {
+          "train_index": 26982,
+          "label": 35,
+          "class": "escargots",
+          "sim": 0.762263298034668,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "row": 1,
+      "col": 8,
+      "label": 6,
+      "class": "beignets",
+      "neighbors": [
+        {
+          "train_index": 5178,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.8312557339668274,
+          "flip": true
+        },
+        {
+          "train_index": 5134,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.8163788914680481,
+          "flip": true
+        },
+        {
+          "train_index": 4846,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.8095086216926575,
+          "flip": true
+        },
+        {
+          "train_index": 4624,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.8074074387550354,
+          "flip": true
+        },
+        {
+          "train_index": 4621,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.8015148043632507,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 1,
+      "label": 33,
+      "class": "edamame",
+      "neighbors": [
+        {
+          "train_index": 25277,
+          "label": 33,
+          "class": "edamame",
+          "sim": 0.8999423980712891,
+          "flip": true
+        },
+        {
+          "train_index": 25057,
+          "label": 33,
+          "class": "edamame",
+          "sim": 0.8984778523445129,
+          "flip": true
+        },
+        {
+          "train_index": 24872,
+          "label": 33,
+          "class": "edamame",
+          "sim": 0.8915731310844421,
+          "flip": true
+        },
+        {
+          "train_index": 25228,
+          "label": 33,
+          "class": "edamame",
+          "sim": 0.8893141746520996,
+          "flip": true
+        },
+        {
+          "train_index": 25160,
+          "label": 33,
+          "class": "edamame",
+          "sim": 0.8884052038192749,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "row": 2,
+      "col": 2,
+      "label": 2,
+      "class": "baklava",
+      "neighbors": [
+        {
+          "train_index": 1627,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.7544342279434204,
+          "flip": true
+        },
+        {
+          "train_index": 1947,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.7532625198364258,
+          "flip": true
+        },
+        {
+          "train_index": 1671,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.7291018962860107,
+          "flip": true
+        },
+        {
+          "train_index": 1854,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.7186893820762634,
+          "flip": false
+        },
+        {
+          "train_index": 1670,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.7096050381660461,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "row": 2,
+      "col": 3,
+      "label": 63,
+      "class": "macarons",
+      "neighbors": [
+        {
+          "train_index": 47873,
+          "label": 63,
+          "class": "macarons",
+          "sim": 0.760200560092926,
+          "flip": false
+        },
+        {
+          "train_index": 47826,
+          "label": 63,
+          "class": "macarons",
+          "sim": 0.7578132748603821,
+          "flip": false
+        },
+        {
+          "train_index": 47333,
+          "label": 63,
+          "class": "macarons",
+          "sim": 0.7554183602333069,
+          "flip": false
+        },
+        {
+          "train_index": 47890,
+          "label": 63,
+          "class": "macarons",
+          "sim": 0.7514393925666809,
+          "flip": false
+        },
+        {
+          "train_index": 47933,
+          "label": 63,
+          "class": "macarons",
+          "sim": 0.7483124136924744,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "row": 2,
+      "col": 4,
+      "label": 19,
+      "class": "chicken_quesadilla",
+      "neighbors": [
+        {
+          "train_index": 14560,
+          "label": 19,
+          "class": "chicken_quesadilla",
+          "sim": 0.8604679107666016,
+          "flip": true
+        },
+        {
+          "train_index": 14405,
+          "label": 19,
+          "class": "chicken_quesadilla",
+          "sim": 0.858677327632904,
+          "flip": true
+        },
+        {
+          "train_index": 14278,
+          "label": 19,
+          "class": "chicken_quesadilla",
+          "sim": 0.8556278944015503,
+          "flip": false
+        },
+        {
+          "train_index": 14914,
+          "label": 19,
+          "class": "chicken_quesadilla",
+          "sim": 0.8430470824241638,
+          "flip": true
+        },
+        {
+          "train_index": 14254,
+          "label": 19,
+          "class": "chicken_quesadilla",
+          "sim": 0.8423155546188354,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "row": 2,
+      "col": 5,
+      "label": 28,
+      "class": "croque_madame",
+      "neighbors": [
+        {
+          "train_index": 21228,
+          "label": 28,
+          "class": "croque_madame",
+          "sim": 0.8396902084350586,
+          "flip": true
+        },
+        {
+          "train_index": 21737,
+          "label": 28,
+          "class": "croque_madame",
+          "sim": 0.8310049772262573,
+          "flip": true
+        },
+        {
+          "train_index": 21711,
+          "label": 28,
+          "class": "croque_madame",
+          "sim": 0.8275683522224426,
+          "flip": false
+        },
+        {
+          "train_index": 21092,
+          "label": 28,
+          "class": "croque_madame",
+          "sim": 0.827217698097229,
+          "flip": true
+        },
+        {
+          "train_index": 21396,
+          "label": 28,
+          "class": "croque_madame",
+          "sim": 0.8226165175437927,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "row": 2,
+      "col": 6,
+      "label": 22,
+      "class": "chocolate_mousse",
+      "neighbors": [
+        {
+          "train_index": 16512,
+          "label": 22,
+          "class": "chocolate_mousse",
+          "sim": 0.5881333351135254,
+          "flip": false
+        },
+        {
+          "train_index": 16920,
+          "label": 22,
+          "class": "chocolate_mousse",
+          "sim": 0.5129014253616333,
+          "flip": false
+        },
+        {
+          "train_index": 17028,
+          "label": 22,
+          "class": "chocolate_mousse",
+          "sim": 0.5036592483520508,
+          "flip": false
+        },
+        {
+          "train_index": 16922,
+          "label": 22,
+          "class": "chocolate_mousse",
+          "sim": 0.4983317255973816,
+          "flip": false
+        },
+        {
+          "train_index": 55000,
+          "label": 73,
+          "class": "panna_cotta",
+          "sim": 0.4978894591331482,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "row": 2,
+      "col": 7,
+      "label": 42,
+      "class": "french_toast",
+      "neighbors": [
+        {
+          "train_index": 32101,
+          "label": 42,
+          "class": "french_toast",
+          "sim": 0.7902235388755798,
+          "flip": true
+        },
+        {
+          "train_index": 31777,
+          "label": 42,
+          "class": "french_toast",
+          "sim": 0.7882986664772034,
+          "flip": false
+        },
+        {
+          "train_index": 31665,
+          "label": 42,
+          "class": "french_toast",
+          "sim": 0.7840713858604431,
+          "flip": false
+        },
+        {
+          "train_index": 31857,
+          "label": 42,
+          "class": "french_toast",
+          "sim": 0.7804294228553772,
+          "flip": false
+        },
+        {
+          "train_index": 32150,
+          "label": 42,
+          "class": "french_toast",
+          "sim": 0.7781758308410645,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "row": 2,
+      "col": 8,
+      "label": 11,
+      "class": "caesar_salad",
+      "neighbors": [
+        {
+          "train_index": 8395,
+          "label": 11,
+          "class": "caesar_salad",
+          "sim": 0.8092634081840515,
+          "flip": false
+        },
+        {
+          "train_index": 8995,
+          "label": 11,
+          "class": "caesar_salad",
+          "sim": 0.8083187937736511,
+          "flip": false
+        },
+        {
+          "train_index": 8762,
+          "label": 11,
+          "class": "caesar_salad",
+          "sim": 0.7823274731636047,
+          "flip": false
+        },
+        {
+          "train_index": 8735,
+          "label": 11,
+          "class": "caesar_salad",
+          "sim": 0.773012638092041,
+          "flip": false
+        },
+        {
+          "train_index": 8469,
+          "label": 11,
+          "class": "caesar_salad",
+          "sim": 0.7685387134552002,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "row": 3,
+      "col": 1,
+      "label": 40,
+      "class": "french_fries",
+      "neighbors": [
+        {
+          "train_index": 30020,
+          "label": 40,
+          "class": "french_fries",
+          "sim": 0.8674786686897278,
+          "flip": true
+        },
+        {
+          "train_index": 30213,
+          "label": 40,
+          "class": "french_fries",
+          "sim": 0.8653928637504578,
+          "flip": true
+        },
+        {
+          "train_index": 30140,
+          "label": 40,
+          "class": "french_fries",
+          "sim": 0.8630894422531128,
+          "flip": false
+        },
+        {
+          "train_index": 30160,
+          "label": 40,
+          "class": "french_fries",
+          "sim": 0.8621472120285034,
+          "flip": true
+        },
+        {
+          "train_index": 30011,
+          "label": 40,
+          "class": "french_fries",
+          "sim": 0.8610424399375916,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "row": 3,
+      "col": 2,
+      "label": 4,
+      "class": "beef_tartare",
+      "neighbors": [
+        {
+          "train_index": 3143,
+          "label": 4,
+          "class": "beef_tartare",
+          "sim": 0.8910826444625854,
+          "flip": false
+        },
+        {
+          "train_index": 3467,
+          "label": 4,
+          "class": "beef_tartare",
+          "sim": 0.866012692451477,
+          "flip": false
+        },
+        {
+          "train_index": 3259,
+          "label": 4,
+          "class": "beef_tartare",
+          "sim": 0.8651252388954163,
+          "flip": false
+        },
+        {
+          "train_index": 3438,
+          "label": 4,
+          "class": "beef_tartare",
+          "sim": 0.8645991086959839,
+          "flip": true
+        },
+        {
+          "train_index": 3101,
+          "label": 4,
+          "class": "beef_tartare",
+          "sim": 0.8629187941551208,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "row": 3,
+      "col": 3,
+      "label": 14,
+      "class": "carrot_cake",
+      "neighbors": [
+        {
+          "train_index": 10795,
+          "label": 14,
+          "class": "carrot_cake",
+          "sim": 0.9016717076301575,
+          "flip": false
+        },
+        {
+          "train_index": 62765,
+          "label": 83,
+          "class": "red_velvet_cake",
+          "sim": 0.8929941654205322,
+          "flip": true
+        },
+        {
+          "train_index": 10692,
+          "label": 14,
+          "class": "carrot_cake",
+          "sim": 0.891921877861023,
+          "flip": true
+        },
+        {
+          "train_index": 11168,
+          "label": 14,
+          "class": "carrot_cake",
+          "sim": 0.8914704918861389,
+          "flip": true
+        },
+        {
+          "train_index": 62373,
+          "label": 83,
+          "class": "red_velvet_cake",
+          "sim": 0.8912196755409241,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "row": 3,
+      "col": 4,
+      "label": 13,
+      "class": "caprese_salad",
+      "neighbors": [
+        {
+          "train_index": 9968,
+          "label": 13,
+          "class": "caprese_salad",
+          "sim": 0.8556628823280334,
+          "flip": true
+        },
+        {
+          "train_index": 10461,
+          "label": 13,
+          "class": "caprese_salad",
+          "sim": 0.8476333022117615,
+          "flip": true
+        },
+        {
+          "train_index": 9863,
+          "label": 13,
+          "class": "caprese_salad",
+          "sim": 0.8319844603538513,
+          "flip": false
+        },
+        {
+          "train_index": 10200,
+          "label": 13,
+          "class": "caprese_salad",
+          "sim": 0.8310166597366333,
+          "flip": true
+        },
+        {
+          "train_index": 10499,
+          "label": 13,
+          "class": "caprese_salad",
+          "sim": 0.8302146792411804,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "row": 3,
+      "col": 5,
+      "label": 15,
+      "class": "ceviche",
+      "neighbors": [
+        {
+          "train_index": 11662,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.7682552933692932,
+          "flip": false
+        },
+        {
+          "train_index": 11586,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.7623664140701294,
+          "flip": false
+        },
+        {
+          "train_index": 11744,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.7619863152503967,
+          "flip": true
+        },
+        {
+          "train_index": 11801,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.7385873198509216,
+          "flip": false
+        },
+        {
+          "train_index": 11876,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.7271042466163635,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "row": 3,
+      "col": 6,
+      "label": 52,
+      "class": "gyoza",
+      "neighbors": [
+        {
+          "train_index": 39483,
+          "label": 52,
+          "class": "gyoza",
+          "sim": 0.8476324081420898,
+          "flip": false
+        },
+        {
+          "train_index": 39426,
+          "label": 52,
+          "class": "gyoza",
+          "sim": 0.8386340737342834,
+          "flip": false
+        },
+        {
+          "train_index": 39237,
+          "label": 52,
+          "class": "gyoza",
+          "sim": 0.8339173793792725,
+          "flip": false
+        },
+        {
+          "train_index": 39016,
+          "label": 52,
+          "class": "gyoza",
+          "sim": 0.8325497508049011,
+          "flip": false
+        },
+        {
+          "train_index": 39085,
+          "label": 52,
+          "class": "gyoza",
+          "sim": 0.8120967149734497,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "row": 3,
+      "col": 7,
+      "label": 8,
+      "class": "bread_pudding",
+      "neighbors": [
+        {
+          "train_index": 6324,
+          "label": 8,
+          "class": "bread_pudding",
+          "sim": 0.8041815757751465,
+          "flip": true
+        },
+        {
+          "train_index": 6046,
+          "label": 8,
+          "class": "bread_pudding",
+          "sim": 0.7620053887367249,
+          "flip": true
+        },
+        {
+          "train_index": 6202,
+          "label": 8,
+          "class": "bread_pudding",
+          "sim": 0.7536253929138184,
+          "flip": true
+        },
+        {
+          "train_index": 6061,
+          "label": 8,
+          "class": "bread_pudding",
+          "sim": 0.7505797743797302,
+          "flip": false
+        },
+        {
+          "train_index": 43744,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.7484484314918518,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "row": 3,
+      "col": 8,
+      "label": 45,
+      "class": "frozen_yogurt",
+      "neighbors": [
+        {
+          "train_index": 34179,
+          "label": 45,
+          "class": "frozen_yogurt",
+          "sim": 0.869495153427124,
+          "flip": false
+        },
+        {
+          "train_index": 33789,
+          "label": 45,
+          "class": "frozen_yogurt",
+          "sim": 0.8586218357086182,
+          "flip": true
+        },
+        {
+          "train_index": 34189,
+          "label": 45,
+          "class": "frozen_yogurt",
+          "sim": 0.8509600758552551,
+          "flip": false
+        },
+        {
+          "train_index": 34424,
+          "label": 45,
+          "class": "frozen_yogurt",
+          "sim": 0.8397337794303894,
+          "flip": false
+        },
+        {
+          "train_index": 34344,
+          "label": 45,
+          "class": "frozen_yogurt",
+          "sim": 0.8361250162124634,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "row": 4,
+      "col": 1,
+      "label": 48,
+      "class": "greek_salad",
+      "neighbors": [
+        {
+          "train_index": 36475,
+          "label": 48,
+          "class": "greek_salad",
+          "sim": 0.8813455104827881,
+          "flip": true
+        },
+        {
+          "train_index": 36359,
+          "label": 48,
+          "class": "greek_salad",
+          "sim": 0.876062273979187,
+          "flip": false
+        },
+        {
+          "train_index": 36380,
+          "label": 48,
+          "class": "greek_salad",
+          "sim": 0.8722065687179565,
+          "flip": false
+        },
+        {
+          "train_index": 36567,
+          "label": 48,
+          "class": "greek_salad",
+          "sim": 0.8715102672576904,
+          "flip": false
+        },
+        {
+          "train_index": 36625,
+          "label": 48,
+          "class": "greek_salad",
+          "sim": 0.8696301579475403,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "row": 4,
+      "col": 2,
+      "label": 60,
+      "class": "lobster_bisque",
+      "neighbors": [
+        {
+          "train_index": 45475,
+          "label": 60,
+          "class": "lobster_bisque",
+          "sim": 0.7832857966423035,
+          "flip": true
+        },
+        {
+          "train_index": 45494,
+          "label": 60,
+          "class": "lobster_bisque",
+          "sim": 0.7802681922912598,
+          "flip": true
+        },
+        {
+          "train_index": 45275,
+          "label": 60,
+          "class": "lobster_bisque",
+          "sim": 0.7801565527915955,
+          "flip": true
+        },
+        {
+          "train_index": 45328,
+          "label": 60,
+          "class": "lobster_bisque",
+          "sim": 0.7762584686279297,
+          "flip": true
+        },
+        {
+          "train_index": 45192,
+          "label": 60,
+          "class": "lobster_bisque",
+          "sim": 0.7653706073760986,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "row": 4,
+      "col": 3,
+      "label": 55,
+      "class": "hot_dog",
+      "neighbors": [
+        {
+          "train_index": 41925,
+          "label": 55,
+          "class": "hot_dog",
+          "sim": 0.8954034447669983,
+          "flip": false
+        },
+        {
+          "train_index": 41740,
+          "label": 55,
+          "class": "hot_dog",
+          "sim": 0.8912166953086853,
+          "flip": false
+        },
+        {
+          "train_index": 41890,
+          "label": 55,
+          "class": "hot_dog",
+          "sim": 0.8863022327423096,
+          "flip": false
+        },
+        {
+          "train_index": 41887,
+          "label": 55,
+          "class": "hot_dog",
+          "sim": 0.8827853202819824,
+          "flip": false
+        },
+        {
+          "train_index": 41497,
+          "label": 55,
+          "class": "hot_dog",
+          "sim": 0.8818866610527039,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "row": 4,
+      "col": 4,
+      "label": 16,
+      "class": "cheesecake",
+      "neighbors": [
+        {
+          "train_index": 54966,
+          "label": 73,
+          "class": "panna_cotta",
+          "sim": 0.552137017250061,
+          "flip": true
+        },
+        {
+          "train_index": 55358,
+          "label": 73,
+          "class": "panna_cotta",
+          "sim": 0.5448761582374573,
+          "flip": false
+        },
+        {
+          "train_index": 12383,
+          "label": 16,
+          "class": "cheesecake",
+          "sim": 0.5197818279266357,
+          "flip": false
+        },
+        {
+          "train_index": 54985,
+          "label": 73,
+          "class": "panna_cotta",
+          "sim": 0.4953845143318176,
+          "flip": true
+        },
+        {
+          "train_index": 35425,
+          "label": 47,
+          "class": "gnocchi",
+          "sim": 0.4933237135410309,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "row": 4,
+      "col": 5,
+      "label": 61,
+      "class": "lobster_roll_sandwich",
+      "neighbors": [
+        {
+          "train_index": 46220,
+          "label": 61,
+          "class": "lobster_roll_sandwich",
+          "sim": 0.7927228808403015,
+          "flip": true
+        },
+        {
+          "train_index": 45938,
+          "label": 61,
+          "class": "lobster_roll_sandwich",
+          "sim": 0.7887570261955261,
+          "flip": true
+        },
+        {
+          "train_index": 46022,
+          "label": 61,
+          "class": "lobster_roll_sandwich",
+          "sim": 0.7720402479171753,
+          "flip": true
+        },
+        {
+          "train_index": 46422,
+          "label": 61,
+          "class": "lobster_roll_sandwich",
+          "sim": 0.7704653739929199,
+          "flip": true
+        },
+        {
+          "train_index": 46326,
+          "label": 61,
+          "class": "lobster_roll_sandwich",
+          "sim": 0.7701732516288757,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "row": 4,
+      "col": 6,
+      "label": 54,
+      "class": "hot_and_sour_soup",
+      "neighbors": [
+        {
+          "train_index": 41087,
+          "label": 54,
+          "class": "hot_and_sour_soup",
+          "sim": 0.8736293315887451,
+          "flip": true
+        },
+        {
+          "train_index": 40603,
+          "label": 54,
+          "class": "hot_and_sour_soup",
+          "sim": 0.8730554580688477,
+          "flip": true
+        },
+        {
+          "train_index": 40622,
+          "label": 54,
+          "class": "hot_and_sour_soup",
+          "sim": 0.8694579005241394,
+          "flip": true
+        },
+        {
+          "train_index": 40922,
+          "label": 54,
+          "class": "hot_and_sour_soup",
+          "sim": 0.8579958081245422,
+          "flip": false
+        },
+        {
+          "train_index": 41051,
+          "label": 54,
+          "class": "hot_and_sour_soup",
+          "sim": 0.856648325920105,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "row": 4,
+      "col": 7,
+      "label": 9,
+      "class": "breakfast_burrito",
+      "neighbors": [
+        {
+          "train_index": 7095,
+          "label": 9,
+          "class": "breakfast_burrito",
+          "sim": 0.7656082510948181,
+          "flip": false
+        },
+        {
+          "train_index": 6983,
+          "label": 9,
+          "class": "breakfast_burrito",
+          "sim": 0.7644164562225342,
+          "flip": false
+        },
+        {
+          "train_index": 6796,
+          "label": 9,
+          "class": "breakfast_burrito",
+          "sim": 0.7632693648338318,
+          "flip": false
+        },
+        {
+          "train_index": 6804,
+          "label": 9,
+          "class": "breakfast_burrito",
+          "sim": 0.7540377378463745,
+          "flip": false
+        },
+        {
+          "train_index": 7268,
+          "label": 9,
+          "class": "breakfast_burrito",
+          "sim": 0.7409598231315613,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "row": 4,
+      "col": 8,
+      "label": 1,
+      "class": "baby_back_ribs",
+      "neighbors": [
+        {
+          "train_index": 1320,
+          "label": 1,
+          "class": "baby_back_ribs",
+          "sim": 0.8353403210639954,
+          "flip": false
+        },
+        {
+          "train_index": 1408,
+          "label": 1,
+          "class": "baby_back_ribs",
+          "sim": 0.8264201879501343,
+          "flip": false
+        },
+        {
+          "train_index": 967,
+          "label": 1,
+          "class": "baby_back_ribs",
+          "sim": 0.798525333404541,
+          "flip": true
+        },
+        {
+          "train_index": 1033,
+          "label": 1,
+          "class": "baby_back_ribs",
+          "sim": 0.7940599322319031,
+          "flip": true
+        },
+        {
+          "train_index": 952,
+          "label": 1,
+          "class": "baby_back_ribs",
+          "sim": 0.7940394878387451,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "row": 5,
+      "col": 1,
+      "label": 51,
+      "class": "guacamole",
+      "neighbors": [
+        {
+          "train_index": 38577,
+          "label": 51,
+          "class": "guacamole",
+          "sim": 0.8467761874198914,
+          "flip": false
+        },
+        {
+          "train_index": 38958,
+          "label": 51,
+          "class": "guacamole",
+          "sim": 0.8452908992767334,
+          "flip": false
+        },
+        {
+          "train_index": 38885,
+          "label": 51,
+          "class": "guacamole",
+          "sim": 0.843176543712616,
+          "flip": false
+        },
+        {
+          "train_index": 38610,
+          "label": 51,
+          "class": "guacamole",
+          "sim": 0.8431599736213684,
+          "flip": false
+        },
+        {
+          "train_index": 38776,
+          "label": 51,
+          "class": "guacamole",
+          "sim": 0.8369032144546509,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "row": 5,
+      "col": 2,
+      "label": 32,
+      "class": "dumplings",
+      "neighbors": [
+        {
+          "train_index": 24386,
+          "label": 32,
+          "class": "dumplings",
+          "sim": 0.9432722926139832,
+          "flip": true
+        },
+        {
+          "train_index": 24535,
+          "label": 32,
+          "class": "dumplings",
+          "sim": 0.9413678646087646,
+          "flip": true
+        },
+        {
+          "train_index": 24394,
+          "label": 32,
+          "class": "dumplings",
+          "sim": 0.9398401379585266,
+          "flip": true
+        },
+        {
+          "train_index": 24212,
+          "label": 32,
+          "class": "dumplings",
+          "sim": 0.937847375869751,
+          "flip": true
+        },
+        {
+          "train_index": 24113,
+          "label": 32,
+          "class": "dumplings",
+          "sim": 0.93617844581604,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "row": 5,
+      "col": 3,
+      "label": 59,
+      "class": "lasagna",
+      "neighbors": [
+        {
+          "train_index": 44546,
+          "label": 59,
+          "class": "lasagna",
+          "sim": 0.8103873133659363,
+          "flip": true
+        },
+        {
+          "train_index": 44737,
+          "label": 59,
+          "class": "lasagna",
+          "sim": 0.8009883761405945,
+          "flip": true
+        },
+        {
+          "train_index": 44964,
+          "label": 59,
+          "class": "lasagna",
+          "sim": 0.7787739038467407,
+          "flip": true
+        },
+        {
+          "train_index": 44834,
+          "label": 59,
+          "class": "lasagna",
+          "sim": 0.7774187922477722,
+          "flip": true
+        },
+        {
+          "train_index": 44348,
+          "label": 59,
+          "class": "lasagna",
+          "sim": 0.7734565138816833,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "row": 5,
+      "col": 4,
+      "label": 49,
+      "class": "grilled_cheese_sandwich",
+      "neighbors": [
+        {
+          "train_index": 37130,
+          "label": 49,
+          "class": "grilled_cheese_sandwich",
+          "sim": 0.860907256603241,
+          "flip": true
+        },
+        {
+          "train_index": 37184,
+          "label": 49,
+          "class": "grilled_cheese_sandwich",
+          "sim": 0.8594584465026855,
+          "flip": true
+        },
+        {
+          "train_index": 36779,
+          "label": 49,
+          "class": "grilled_cheese_sandwich",
+          "sim": 0.8519960641860962,
+          "flip": true
+        },
+        {
+          "train_index": 36950,
+          "label": 49,
+          "class": "grilled_cheese_sandwich",
+          "sim": 0.8470216393470764,
+          "flip": true
+        },
+        {
+          "train_index": 36887,
+          "label": 49,
+          "class": "grilled_cheese_sandwich",
+          "sim": 0.8460991978645325,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "row": 5,
+      "col": 5,
+      "label": 31,
+      "class": "donuts",
+      "neighbors": [
+        {
+          "train_index": 23558,
+          "label": 31,
+          "class": "donuts",
+          "sim": 0.8645469546318054,
+          "flip": false
+        },
+        {
+          "train_index": 23762,
+          "label": 31,
+          "class": "donuts",
+          "sim": 0.8548043966293335,
+          "flip": false
+        },
+        {
+          "train_index": 23465,
+          "label": 31,
+          "class": "donuts",
+          "sim": 0.8547446131706238,
+          "flip": false
+        },
+        {
+          "train_index": 23680,
+          "label": 31,
+          "class": "donuts",
+          "sim": 0.8537694811820984,
+          "flip": false
+        },
+        {
+          "train_index": 23655,
+          "label": 31,
+          "class": "donuts",
+          "sim": 0.852956235408783,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "row": 5,
+      "col": 6,
+      "label": 10,
+      "class": "bruschetta",
+      "neighbors": [
+        {
+          "train_index": 7567,
+          "label": 10,
+          "class": "bruschetta",
+          "sim": 0.7773368954658508,
+          "flip": true
+        },
+        {
+          "train_index": 7662,
+          "label": 10,
+          "class": "bruschetta",
+          "sim": 0.7751146554946899,
+          "flip": false
+        },
+        {
+          "train_index": 7785,
+          "label": 10,
+          "class": "bruschetta",
+          "sim": 0.7617448568344116,
+          "flip": false
+        },
+        {
+          "train_index": 7591,
+          "label": 10,
+          "class": "bruschetta",
+          "sim": 0.7588192820549011,
+          "flip": false
+        },
+        {
+          "train_index": 7566,
+          "label": 10,
+          "class": "bruschetta",
+          "sim": 0.7538816928863525,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "row": 5,
+      "col": 7,
+      "label": 26,
+      "class": "crab_cakes",
+      "neighbors": [
+        {
+          "train_index": 20153,
+          "label": 26,
+          "class": "crab_cakes",
+          "sim": 0.8088201880455017,
+          "flip": true
+        },
+        {
+          "train_index": 19615,
+          "label": 26,
+          "class": "crab_cakes",
+          "sim": 0.8055219650268555,
+          "flip": true
+        },
+        {
+          "train_index": 19905,
+          "label": 26,
+          "class": "crab_cakes",
+          "sim": 0.8007595539093018,
+          "flip": true
+        },
+        {
+          "train_index": 19631,
+          "label": 26,
+          "class": "crab_cakes",
+          "sim": 0.7871009111404419,
+          "flip": true
+        },
+        {
+          "train_index": 19910,
+          "label": 26,
+          "class": "crab_cakes",
+          "sim": 0.785030722618103,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "row": 5,
+      "col": 8,
+      "label": 5,
+      "class": "beet_salad",
+      "neighbors": [
+        {
+          "train_index": 3784,
+          "label": 5,
+          "class": "beet_salad",
+          "sim": 0.807240903377533,
+          "flip": true
+        },
+        {
+          "train_index": 4113,
+          "label": 5,
+          "class": "beet_salad",
+          "sim": 0.7947702407836914,
+          "flip": true
+        },
+        {
+          "train_index": 4191,
+          "label": 5,
+          "class": "beet_salad",
+          "sim": 0.7863371968269348,
+          "flip": true
+        },
+        {
+          "train_index": 4063,
+          "label": 5,
+          "class": "beet_salad",
+          "sim": 0.7786818146705627,
+          "flip": true
+        },
+        {
+          "train_index": 4336,
+          "label": 5,
+          "class": "beet_salad",
+          "sim": 0.7740747928619385,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "row": 6,
+      "col": 1,
+      "label": 18,
+      "class": "chicken_curry",
+      "neighbors": [
+        {
+          "train_index": 13594,
+          "label": 18,
+          "class": "chicken_curry",
+          "sim": 0.7553855180740356,
+          "flip": true
+        },
+        {
+          "train_index": 13932,
+          "label": 18,
+          "class": "chicken_curry",
+          "sim": 0.7258692979812622,
+          "flip": true
+        },
+        {
+          "train_index": 13923,
+          "label": 18,
+          "class": "chicken_curry",
+          "sim": 0.7237169742584229,
+          "flip": false
+        },
+        {
+          "train_index": 13690,
+          "label": 18,
+          "class": "chicken_curry",
+          "sim": 0.7038848400115967,
+          "flip": false
+        },
+        {
+          "train_index": 13838,
+          "label": 18,
+          "class": "chicken_curry",
+          "sim": 0.6994049549102783,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "row": 6,
+      "col": 2,
+      "label": 0,
+      "class": "apple_pie",
+      "neighbors": [
+        {
+          "train_index": 2118,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.6314939260482788,
+          "flip": true
+        },
+        {
+          "train_index": 63908,
+          "label": 85,
+          "class": "samosa",
+          "sim": 0.6301751136779785,
+          "flip": true
+        },
+        {
+          "train_index": 1663,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.6299281120300293,
+          "flip": true
+        },
+        {
+          "train_index": 723,
+          "label": 0,
+          "class": "apple_pie",
+          "sim": 0.6282268762588501,
+          "flip": true
+        },
+        {
+          "train_index": 2170,
+          "label": 2,
+          "class": "baklava",
+          "sim": 0.6281604766845703,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "row": 6,
+      "col": 3,
+      "label": 62,
+      "class": "macaroni_and_cheese",
+      "neighbors": [
+        {
+          "train_index": 46856,
+          "label": 62,
+          "class": "macaroni_and_cheese",
+          "sim": 0.8567082285881042,
+          "flip": true
+        },
+        {
+          "train_index": 46525,
+          "label": 62,
+          "class": "macaroni_and_cheese",
+          "sim": 0.8466385006904602,
+          "flip": true
+        },
+        {
+          "train_index": 46673,
+          "label": 62,
+          "class": "macaroni_and_cheese",
+          "sim": 0.8351667523384094,
+          "flip": true
+        },
+        {
+          "train_index": 46777,
+          "label": 62,
+          "class": "macaroni_and_cheese",
+          "sim": 0.8333311080932617,
+          "flip": true
+        },
+        {
+          "train_index": 47065,
+          "label": 62,
+          "class": "macaroni_and_cheese",
+          "sim": 0.8328402638435364,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "row": 6,
+      "col": 4,
+      "label": 27,
+      "class": "creme_brulee",
+      "neighbors": [
+        {
+          "train_index": 20403,
+          "label": 27,
+          "class": "creme_brulee",
+          "sim": 0.8958893418312073,
+          "flip": false
+        },
+        {
+          "train_index": 20351,
+          "label": 27,
+          "class": "creme_brulee",
+          "sim": 0.8918434381484985,
+          "flip": false
+        },
+        {
+          "train_index": 20899,
+          "label": 27,
+          "class": "creme_brulee",
+          "sim": 0.8908931016921997,
+          "flip": false
+        },
+        {
+          "train_index": 20346,
+          "label": 27,
+          "class": "creme_brulee",
+          "sim": 0.8902361989021301,
+          "flip": false
+        },
+        {
+          "train_index": 20615,
+          "label": 27,
+          "class": "creme_brulee",
+          "sim": 0.8896664381027222,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "row": 6,
+      "col": 5,
+      "label": 38,
+      "class": "fish_and_chips",
+      "neighbors": [
+        {
+          "train_index": 28936,
+          "label": 38,
+          "class": "fish_and_chips",
+          "sim": 0.9107218384742737,
+          "flip": false
+        },
+        {
+          "train_index": 28686,
+          "label": 38,
+          "class": "fish_and_chips",
+          "sim": 0.9106565713882446,
+          "flip": false
+        },
+        {
+          "train_index": 28736,
+          "label": 38,
+          "class": "fish_and_chips",
+          "sim": 0.9077070951461792,
+          "flip": true
+        },
+        {
+          "train_index": 28597,
+          "label": 38,
+          "class": "fish_and_chips",
+          "sim": 0.905689001083374,
+          "flip": true
+        },
+        {
+          "train_index": 29003,
+          "label": 38,
+          "class": "fish_and_chips",
+          "sim": 0.9044458866119385,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "row": 6,
+      "col": 6,
+      "label": 50,
+      "class": "grilled_salmon",
+      "neighbors": [
+        {
+          "train_index": 38111,
+          "label": 50,
+          "class": "grilled_salmon",
+          "sim": 0.8107137084007263,
+          "flip": true
+        },
+        {
+          "train_index": 38115,
+          "label": 50,
+          "class": "grilled_salmon",
+          "sim": 0.7909492254257202,
+          "flip": true
+        },
+        {
+          "train_index": 37880,
+          "label": 50,
+          "class": "grilled_salmon",
+          "sim": 0.7886934876441956,
+          "flip": true
+        },
+        {
+          "train_index": 38035,
+          "label": 50,
+          "class": "grilled_salmon",
+          "sim": 0.7810269594192505,
+          "flip": true
+        },
+        {
+          "train_index": 37740,
+          "label": 50,
+          "class": "grilled_salmon",
+          "sim": 0.7791280150413513,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "row": 6,
+      "col": 7,
+      "label": 34,
+      "class": "eggs_benedict",
+      "neighbors": [
+        {
+          "train_index": 26218,
+          "label": 34,
+          "class": "eggs_benedict",
+          "sim": 0.7921457886695862,
+          "flip": true
+        },
+        {
+          "train_index": 25698,
+          "label": 34,
+          "class": "eggs_benedict",
+          "sim": 0.7900910377502441,
+          "flip": true
+        },
+        {
+          "train_index": 25720,
+          "label": 34,
+          "class": "eggs_benedict",
+          "sim": 0.7876778244972229,
+          "flip": true
+        },
+        {
+          "train_index": 26074,
+          "label": 34,
+          "class": "eggs_benedict",
+          "sim": 0.7841919660568237,
+          "flip": true
+        },
+        {
+          "train_index": 26210,
+          "label": 34,
+          "class": "eggs_benedict",
+          "sim": 0.783770740032196,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "row": 6,
+      "col": 8,
+      "label": 41,
+      "class": "french_onion_soup",
+      "neighbors": [
+        {
+          "train_index": 31125,
+          "label": 41,
+          "class": "french_onion_soup",
+          "sim": 0.7131593227386475,
+          "flip": false
+        },
+        {
+          "train_index": 31396,
+          "label": 41,
+          "class": "french_onion_soup",
+          "sim": 0.7079290151596069,
+          "flip": false
+        },
+        {
+          "train_index": 30962,
+          "label": 41,
+          "class": "french_onion_soup",
+          "sim": 0.691182017326355,
+          "flip": false
+        },
+        {
+          "train_index": 31470,
+          "label": 41,
+          "class": "french_onion_soup",
+          "sim": 0.6890031099319458,
+          "flip": true
+        },
+        {
+          "train_index": 30965,
+          "label": 41,
+          "class": "french_onion_soup",
+          "sim": 0.6756657361984253,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "row": 7,
+      "col": 1,
+      "label": 43,
+      "class": "fried_calamari",
+      "neighbors": [
+        {
+          "train_index": 32368,
+          "label": 43,
+          "class": "fried_calamari",
+          "sim": 0.8786351680755615,
+          "flip": false
+        },
+        {
+          "train_index": 32801,
+          "label": 43,
+          "class": "fried_calamari",
+          "sim": 0.8662771582603455,
+          "flip": true
+        },
+        {
+          "train_index": 32732,
+          "label": 43,
+          "class": "fried_calamari",
+          "sim": 0.8636298775672913,
+          "flip": true
+        },
+        {
+          "train_index": 32411,
+          "label": 43,
+          "class": "fried_calamari",
+          "sim": 0.8603460788726807,
+          "flip": true
+        },
+        {
+          "train_index": 32601,
+          "label": 43,
+          "class": "fried_calamari",
+          "sim": 0.8595622181892395,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "row": 7,
+      "col": 2,
+      "label": 23,
+      "class": "churros",
+      "neighbors": [
+        {
+          "train_index": 17748,
+          "label": 23,
+          "class": "churros",
+          "sim": 0.8601731657981873,
+          "flip": true
+        },
+        {
+          "train_index": 17632,
+          "label": 23,
+          "class": "churros",
+          "sim": 0.8450266122817993,
+          "flip": false
+        },
+        {
+          "train_index": 17996,
+          "label": 23,
+          "class": "churros",
+          "sim": 0.8416544795036316,
+          "flip": true
+        },
+        {
+          "train_index": 17489,
+          "label": 23,
+          "class": "churros",
+          "sim": 0.8340608477592468,
+          "flip": true
+        },
+        {
+          "train_index": 17869,
+          "label": 23,
+          "class": "churros",
+          "sim": 0.8315225839614868,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "row": 7,
+      "col": 3,
+      "label": 56,
+      "class": "huevos_rancheros",
+      "neighbors": [
+        {
+          "train_index": 42077,
+          "label": 56,
+          "class": "huevos_rancheros",
+          "sim": 0.7771199941635132,
+          "flip": true
+        },
+        {
+          "train_index": 42196,
+          "label": 56,
+          "class": "huevos_rancheros",
+          "sim": 0.7680695652961731,
+          "flip": true
+        },
+        {
+          "train_index": 42589,
+          "label": 56,
+          "class": "huevos_rancheros",
+          "sim": 0.7565757036209106,
+          "flip": true
+        },
+        {
+          "train_index": 42519,
+          "label": 56,
+          "class": "huevos_rancheros",
+          "sim": 0.736829400062561,
+          "flip": true
+        },
+        {
+          "train_index": 42487,
+          "label": 56,
+          "class": "huevos_rancheros",
+          "sim": 0.735733687877655,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "row": 7,
+      "col": 4,
+      "label": 25,
+      "class": "club_sandwich",
+      "neighbors": [
+        {
+          "train_index": 18784,
+          "label": 25,
+          "class": "club_sandwich",
+          "sim": 0.9182558655738831,
+          "flip": true
+        },
+        {
+          "train_index": 19063,
+          "label": 25,
+          "class": "club_sandwich",
+          "sim": 0.9089016318321228,
+          "flip": true
+        },
+        {
+          "train_index": 18772,
+          "label": 25,
+          "class": "club_sandwich",
+          "sim": 0.9070702195167542,
+          "flip": true
+        },
+        {
+          "train_index": 18779,
+          "label": 25,
+          "class": "club_sandwich",
+          "sim": 0.9054034352302551,
+          "flip": true
+        },
+        {
+          "train_index": 19208,
+          "label": 25,
+          "class": "club_sandwich",
+          "sim": 0.9029881954193115,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "row": 7,
+      "col": 5,
+      "label": 57,
+      "class": "hummus",
+      "neighbors": [
+        {
+          "train_index": 43259,
+          "label": 57,
+          "class": "hummus",
+          "sim": 0.4836612939834595,
+          "flip": true
+        },
+        {
+          "train_index": 43420,
+          "label": 57,
+          "class": "hummus",
+          "sim": 0.4789223372936249,
+          "flip": true
+        },
+        {
+          "train_index": 11930,
+          "label": 15,
+          "class": "ceviche",
+          "sim": 0.47336000204086304,
+          "flip": false
+        },
+        {
+          "train_index": 43149,
+          "label": 57,
+          "class": "hummus",
+          "sim": 0.46836137771606445,
+          "flip": true
+        },
+        {
+          "train_index": 43336,
+          "label": 57,
+          "class": "hummus",
+          "sim": 0.46830564737319946,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "row": 7,
+      "col": 6,
+      "label": 37,
+      "class": "filet_mignon",
+      "neighbors": [
+        {
+          "train_index": 27909,
+          "label": 37,
+          "class": "filet_mignon",
+          "sim": 0.8382395505905151,
+          "flip": true
+        },
+        {
+          "train_index": 28222,
+          "label": 37,
+          "class": "filet_mignon",
+          "sim": 0.8373473286628723,
+          "flip": false
+        },
+        {
+          "train_index": 28016,
+          "label": 37,
+          "class": "filet_mignon",
+          "sim": 0.8356634378433228,
+          "flip": false
+        },
+        {
+          "train_index": 28282,
+          "label": 37,
+          "class": "filet_mignon",
+          "sim": 0.8338437080383301,
+          "flip": true
+        },
+        {
+          "train_index": 27853,
+          "label": 37,
+          "class": "filet_mignon",
+          "sim": 0.8272271156311035,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "row": 7,
+      "col": 7,
+      "label": 30,
+      "class": "deviled_eggs",
+      "neighbors": [
+        {
+          "train_index": 23099,
+          "label": 30,
+          "class": "deviled_eggs",
+          "sim": 0.9068074822425842,
+          "flip": false
+        },
+        {
+          "train_index": 22700,
+          "label": 30,
+          "class": "deviled_eggs",
+          "sim": 0.9036598801612854,
+          "flip": true
+        },
+        {
+          "train_index": 22557,
+          "label": 30,
+          "class": "deviled_eggs",
+          "sim": 0.9010932445526123,
+          "flip": true
+        },
+        {
+          "train_index": 22917,
+          "label": 30,
+          "class": "deviled_eggs",
+          "sim": 0.9010895490646362,
+          "flip": false
+        },
+        {
+          "train_index": 23085,
+          "label": 30,
+          "class": "deviled_eggs",
+          "sim": 0.8977680802345276,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "row": 7,
+      "col": 8,
+      "label": 20,
+      "class": "chicken_wings",
+      "neighbors": [
+        {
+          "train_index": 15291,
+          "label": 20,
+          "class": "chicken_wings",
+          "sim": 0.8617928624153137,
+          "flip": true
+        },
+        {
+          "train_index": 15467,
+          "label": 20,
+          "class": "chicken_wings",
+          "sim": 0.834700345993042,
+          "flip": false
+        },
+        {
+          "train_index": 15200,
+          "label": 20,
+          "class": "chicken_wings",
+          "sim": 0.8322277069091797,
+          "flip": false
+        },
+        {
+          "train_index": 15154,
+          "label": 20,
+          "class": "chicken_wings",
+          "sim": 0.8279576301574707,
+          "flip": false
+        },
+        {
+          "train_index": 15098,
+          "label": 20,
+          "class": "chicken_wings",
+          "sim": 0.8271034359931946,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "row": 8,
+      "col": 1,
+      "label": 53,
+      "class": "hamburger",
+      "neighbors": [
+        {
+          "train_index": 40022,
+          "label": 53,
+          "class": "hamburger",
+          "sim": 0.8927951455116272,
+          "flip": true
+        },
+        {
+          "train_index": 40376,
+          "label": 53,
+          "class": "hamburger",
+          "sim": 0.8802196979522705,
+          "flip": true
+        },
+        {
+          "train_index": 40391,
+          "label": 53,
+          "class": "hamburger",
+          "sim": 0.8802075982093811,
+          "flip": true
+        },
+        {
+          "train_index": 60003,
+          "label": 80,
+          "class": "pulled_pork_sandwich",
+          "sim": 0.875092089176178,
+          "flip": true
+        },
+        {
+          "train_index": 40152,
+          "label": 53,
+          "class": "hamburger",
+          "sim": 0.8729719519615173,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "row": 8,
+      "col": 2,
+      "label": 12,
+      "class": "cannoli",
+      "neighbors": [
+        {
+          "train_index": 5112,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.6836977005004883,
+          "flip": true
+        },
+        {
+          "train_index": 9588,
+          "label": 12,
+          "class": "cannoli",
+          "sim": 0.6710965633392334,
+          "flip": true
+        },
+        {
+          "train_index": 5126,
+          "label": 6,
+          "class": "beignets",
+          "sim": 0.668120801448822,
+          "flip": false
+        },
+        {
+          "train_index": 9738,
+          "label": 12,
+          "class": "cannoli",
+          "sim": 0.6677417159080505,
+          "flip": true
+        },
+        {
+          "train_index": 12067,
+          "label": 16,
+          "class": "cheesecake",
+          "sim": 0.6642197966575623,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "row": 8,
+      "col": 3,
+      "label": 29,
+      "class": "cup_cakes",
+      "neighbors": [
+        {
+          "train_index": 21760,
+          "label": 29,
+          "class": "cup_cakes",
+          "sim": 0.8710173964500427,
+          "flip": true
+        },
+        {
+          "train_index": 22145,
+          "label": 29,
+          "class": "cup_cakes",
+          "sim": 0.8506077527999878,
+          "flip": false
+        },
+        {
+          "train_index": 22497,
+          "label": 29,
+          "class": "cup_cakes",
+          "sim": 0.8436487317085266,
+          "flip": true
+        },
+        {
+          "train_index": 22119,
+          "label": 29,
+          "class": "cup_cakes",
+          "sim": 0.843230664730072,
+          "flip": true
+        },
+        {
+          "train_index": 21830,
+          "label": 29,
+          "class": "cup_cakes",
+          "sim": 0.842851459980011,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "row": 8,
+      "col": 4,
+      "label": 39,
+      "class": "foie_gras",
+      "neighbors": [
+        {
+          "train_index": 65693,
+          "label": 87,
+          "class": "scallops",
+          "sim": 0.6164531111717224,
+          "flip": false
+        },
+        {
+          "train_index": 29505,
+          "label": 39,
+          "class": "foie_gras",
+          "sim": 0.615333616733551,
+          "flip": false
+        },
+        {
+          "train_index": 29325,
+          "label": 39,
+          "class": "foie_gras",
+          "sim": 0.6073968410491943,
+          "flip": false
+        },
+        {
+          "train_index": 65684,
+          "label": 87,
+          "class": "scallops",
+          "sim": 0.6054142117500305,
+          "flip": false
+        },
+        {
+          "train_index": 29271,
+          "label": 39,
+          "class": "foie_gras",
+          "sim": 0.5991382002830505,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "row": 8,
+      "col": 5,
+      "label": 7,
+      "class": "bibimbap",
+      "neighbors": [
+        {
+          "train_index": 5351,
+          "label": 7,
+          "class": "bibimbap",
+          "sim": 0.897416353225708,
+          "flip": false
+        },
+        {
+          "train_index": 5801,
+          "label": 7,
+          "class": "bibimbap",
+          "sim": 0.8935996294021606,
+          "flip": false
+        },
+        {
+          "train_index": 5738,
+          "label": 7,
+          "class": "bibimbap",
+          "sim": 0.8845821619033813,
+          "flip": false
+        },
+        {
+          "train_index": 5832,
+          "label": 7,
+          "class": "bibimbap",
+          "sim": 0.8800293207168579,
+          "flip": false
+        },
+        {
+          "train_index": 5745,
+          "label": 7,
+          "class": "bibimbap",
+          "sim": 0.8732606768608093,
+          "flip": false
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "row": 8,
+      "col": 6,
+      "label": 24,
+      "class": "clam_chowder",
+      "neighbors": [
+        {
+          "train_index": 18493,
+          "label": 24,
+          "class": "clam_chowder",
+          "sim": 0.8698533773422241,
+          "flip": true
+        },
+        {
+          "train_index": 18495,
+          "label": 24,
+          "class": "clam_chowder",
+          "sim": 0.8420124650001526,
+          "flip": true
+        },
+        {
+          "train_index": 18334,
+          "label": 24,
+          "class": "clam_chowder",
+          "sim": 0.8307967185974121,
+          "flip": true
+        },
+        {
+          "train_index": 18661,
+          "label": 24,
+          "class": "clam_chowder",
+          "sim": 0.8299744129180908,
+          "flip": true
+        },
+        {
+          "train_index": 18288,
+          "label": 24,
+          "class": "clam_chowder",
+          "sim": 0.8213922381401062,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "row": 8,
+      "col": 7,
+      "label": 58,
+      "class": "ice_cream",
+      "neighbors": [
+        {
+          "train_index": 44171,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.510931134223938,
+          "flip": true
+        },
+        {
+          "train_index": 43712,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.5088865756988525,
+          "flip": true
+        },
+        {
+          "train_index": 43913,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.48067277669906616,
+          "flip": true
+        },
+        {
+          "train_index": 44130,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.4770469069480896,
+          "flip": true
+        },
+        {
+          "train_index": 44122,
+          "label": 58,
+          "class": "ice_cream",
+          "sim": 0.4765132665634155,
+          "flip": true
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "row": 8,
+      "col": 8,
+      "label": 36,
+      "class": "falafel",
+      "neighbors": [
+        {
+          "train_index": 27603,
+          "label": 36,
+          "class": "falafel",
+          "sim": 0.6568381190299988,
+          "flip": false
+        },
+        {
+          "train_index": 27657,
+          "label": 36,
+          "class": "falafel",
+          "sim": 0.637628436088562,
+          "flip": true
+        },
+        {
+          "train_index": 27308,
+          "label": 36,
+          "class": "falafel",
+          "sim": 0.610262930393219,
+          "flip": false
+        },
+        {
+          "train_index": 27733,
+          "label": 36,
+          "class": "falafel",
+          "sim": 0.60452800989151,
+          "flip": true
+        },
+        {
+          "train_index": 27499,
+          "label": 36,
+          "class": "falafel",
+          "sim": 0.593423068523407,
+          "flip": false
+        }
+      ]
+    }
+  ]
+}

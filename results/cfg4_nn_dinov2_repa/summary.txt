@@ -1,0 +1,19 @@
+生成图：/data/nas/laymu/codes/gen_model/runs/b2_repa/vis/cfg4_grid.png（64 张，8 列）
+  ckpt=/data/nas/laymu/codes/gen_model/runs/b2_repa/ckpt/best.pt step=170000 权重=ema 采样={'method': 'sde', 'num_steps': 250, 'cfg_scale': 4.0, 'guidance_low': 0.0, 'guidance_high': 1.0, 'amp_dtype': 'fp32'} seed=0 world_size=1 num_samples=64
+特征：dinov2（dinov2-cls@224:/data/nas/laymu/weights/dinov2-base），余弦相似度；训练集 75750 张，生成图的原图和水平翻转图都参与匹配
+真实图基线：随机 1000 张测试图在训练集里的最近邻相似度  p50 0.818  p90 0.906  p99 0.950  max 1.000
+生成图的最近邻相似度：p50 0.833  p90 0.897  max 0.943
+  不低于基线 p99 的有 0 张（图里红框），高于基线 max 的有 0 张
+最相似的 10 张（按相似度从高到低）：
+  r5c2  dumplings                0.943  train#24386  dumplings  （翻转后匹配）
+  r7c4  club_sandwich            0.918  train#18784  club_sandwich  （翻转后匹配）
+  r6c5  fish_and_chips           0.911  train#28936  fish_and_chips
+  r7c7  deviled_eggs             0.907  train#23099  deviled_eggs
+  r3c3  carrot_cake              0.902  train#10795  carrot_cake
+  r2c1  edamame                  0.900  train#25277  edamame  （翻转后匹配）
+  r8c5  bibimbap                 0.897  train#5351   bibimbap
+  r6c4  creme_brulee             0.896  train#20403  creme_brulee
+  r4c3  hot_dog                  0.895  train#41925  hot_dog
+  r8c1  hamburger                0.893  train#40022  hamburger  （翻转后匹配）
+结果：/data/nas/laymu/codes/gen_model/runs/b2_repa/vis/cfg4_nn_dinov2/row1.jpg … row8.jpg（第 r 张对应拼图第 r 行，每行最左是生成图）、nn.json
+判断：相似度只用来排序和初筛。构图、餐具、背景都和某张训练图一致、只差细节，才算背下了训练图；同类菜品长得像不算。
