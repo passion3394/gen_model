@@ -50,7 +50,7 @@ pip install --no-deps pytorch-fid==0.3.0    # 例：检查提示缺 pytorch_fid 
 
 ## 把代码、数据、权重放到服务器上
 
-- 代码：服务器能访问 `git.n.xiaomi.com` 就直接 `git clone`；不能的话在本机 `git archive --format=tar.gz -o gen_model.tar.gz HEAD`，上传后解压。
+- 代码：服务器能访问代码仓库就直接 `git clone`；不能的话在本机 `git archive --format=tar.gz -o gen_model.tar.gz HEAD`，上传后解压。
 - 数据：放到 `FOOD101_ROOT`（默认 `/data/datasets/food-101`），三种布局都行（见下一节）。本机的
   `/data/datasets/food-101/food-101.zip` 解压后就是 `train/`、`test/` 两个目录，即 imagefolder 布局。
 - 权重：服务器能访问 Hugging Face 和 GitHub 就跑 `bash run/00_download_weights.sh`；不能的话把本机 `/data/weights`
