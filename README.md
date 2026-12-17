@@ -1,4 +1,4 @@
-# gen_model：SiT / SiT+REPA 在 Food-101 潜空间上的类条件生成
+# gen_model：SiT / SiT+REPA 在 Food-101 潜空间上的类条件生成模型，生成模型的helloworld
 
 自学路线 §3.1“生成模型”一行的练习代码，目标机器是 8×L20（每卡 46068 MiB，PCIe，无 NVLink）。
 
